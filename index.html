@@ -1,0 +1,2518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Eco Oil Fuel Station POS</title>
+  <meta name="theme-color" content="#0f766e" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Eco Oil POS" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #0f766e;
+      --primary-hover: #115e59;
+      --danger: #dc2626;
+      --success: #16a34a;
+      --radius: 10px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; }
+
+    .hidden { display: none !important; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 10px 16px; border: none; border-radius: 8px; font-weight: 600;
+      cursor: pointer; font-size: 0.92rem; transition: 0.15s;
+    }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+    .btn-outline { background: #fff; color: var(--text); border: 1px solid var(--border); }
+    .btn-outline:hover { background: #f8fafc; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-danger:hover { background: #b91c1c; }
+    .btn-bt { background: #1d4ed8; color: #fff; }
+    .btn-bt:hover:not(:disabled) { background: #1e40af; }
+    .btn-sm { padding: 6px 10px; font-size: 0.82rem; }
+
+    input, select, textarea {
+      width: 100%; padding: 10px 12px; border: 1px solid var(--border);
+      border-radius: 8px; font-size: 0.95rem; background: #fff; color: var(--text);
+    }
+    input[type="checkbox"] { width: auto; accent-color: var(--primary); cursor: pointer; }
+    input:focus, select:focus, textarea:focus { outline: 2px solid #99f6e4; border-color: var(--primary); }
+    label { display: block; font-size: 0.82rem; font-weight: 600; color: var(--muted); margin-bottom: 5px; }
+
+    /* Login View */
+    #loginView {
+      min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px;
+      background: linear-gradient(135deg, #0f172a 0%, #134e4a 100%);
+    }
+    .login-card {
+      background: #fff; width: 100%; max-width: 410px; padding: 28px;
+      border-radius: 14px; box-shadow: 0 20px 40px rgba(0,0,0,0.25);
+    }
+    .login-header { text-align: center; margin-bottom: 20px; }
+    .login-header h1 { font-size: 1.4rem; color: var(--primary); }
+    .login-header p { font-size: 0.84rem; color: var(--muted); margin-top: 4px; }
+    .form-group { margin-bottom: 14px; }
+    .login-status-bar {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border);
+    }
+    .auth-msg {
+      margin-top: 10px; padding: 9px 12px; border-radius: 8px; font-size: 0.83rem; font-weight: 600;
+    }
+    .auth-err { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
+    .auth-info { background: #f0fdfa; color: #0f766e; border: 1px solid #99f6e4; }
+
+    /* Top Bar */
+    header {
+      background: #0f172a; color: #fff; padding: 12px 20px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .brand h2 { font-size: 1.12rem; }
+    .badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 4px 10px; border-radius: 999px; font-size: 0.75rem; font-weight: 600;
+    }
+    .badge-online { background: #14532d; color: #86efac; }
+    .badge-offline { background: #7f1d1d; color: #fca5a5; }
+    .badge-warn { background: #78350f; color: #fde68a; }
+    .badge-role { background: #1e293b; color: #cbd5e1; border: 1px solid #334155; }
+    .badge-bt-on { background: #1e3a8a; color: #93c5fd; border: 1px solid #2563eb; cursor: pointer; }
+    .badge-bt-off { background: #1e293b; color: #cbd5e1; border: 1px solid #475569; cursor: pointer; }
+    .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    /* Navigation Tabs */
+    nav {
+      background: #fff; border-bottom: 1px solid var(--border);
+      padding: 0 20px; display: flex; gap: 4px; overflow-x: auto;
+    }
+    .nav-btn {
+      padding: 13px 16px; border: none; background: none; font-weight: 600; font-size: 0.9rem;
+      color: var(--muted); cursor: pointer; border-bottom: 3px solid transparent; white-space: nowrap;
+    }
+    .nav-btn.active { color: var(--primary); border-bottom-color: var(--primary); }
+
+    /* Main Layout */
+    main { max-width: 1200px; margin: 20px auto; padding: 0 16px 40px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+      margin-bottom: 18px;
+    }
+    .card h3 { font-size: 1.05rem; margin-bottom: 14px; }
+
+    .pos-grid { display: grid; grid-template-columns: 1.35fr 1fr; gap: 20px; }
+    @media (max-width: 860px) { .pos-grid { grid-template-columns: 1fr; } }
+
+    .fuel-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; margin-bottom: 18px; }
+    .fuel-card {
+      border: 2px solid var(--border); border-radius: 10px; padding: 14px; cursor: pointer;
+      background: #fff; transition: 0.15s; text-align: left; position: relative; overflow: hidden;
+    }
+    .fuel-card::before {
+      content: ""; position: absolute; top: 0; left: 0; right: 0; height: 5px; background: var(--fuel-color, #0f766e);
+    }
+    .fuel-card.selected { border-color: var(--primary); background: #f0fdfa; box-shadow: 0 0 0 3px #ccfbf1; }
+    .fuel-name { font-weight: 700; font-size: 1rem; margin-top: 4px; }
+    .fuel-price { font-size: 1.15rem; font-weight: 800; color: var(--primary); margin-top: 6px; }
+    .fuel-unit { font-size: 0.75rem; color: var(--muted); font-weight: 500; }
+
+    .mode-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+    .mode-btn {
+      padding: 10px; border: 1px solid var(--border); border-radius: 8px;
+      background: #f8fafc; font-weight: 600; cursor: pointer;
+    }
+    .mode-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    .quick-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+    .quick-btn {
+      padding: 9px; border: 1px solid var(--border); background: #f8fafc;
+      border-radius: 8px; font-weight: 600; cursor: pointer;
+    }
+    .quick-btn:hover { background: #e2e8f0; }
+
+    .summary-box {
+      background: #f8fafc; border: 1px solid var(--border); border-radius: 10px;
+      padding: 16px; margin-bottom: 16px;
+    }
+    .summary-row { display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 0.92rem; }
+    .summary-total {
+      display: flex; justify-content: space-between; font-size: 1.35rem; font-weight: 800;
+      border-top: 1px dashed #cbd5e1; padding-top: 10px; margin-top: 8px; color: var(--primary);
+    }
+    .change-box {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 12px 14px; border-radius: 8px; background: #ecfdf5; border: 1px solid #a7f3d0;
+      margin: 12px 0 16px; font-weight: 700;
+    }
+    .change-box.negative { background: #fef2f2; border-color: #fecaca; color: var(--danger); }
+
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; margin-bottom: 18px; }
+    .stat-card { background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
+    .stat-label { font-size: 0.8rem; color: var(--muted); font-weight: 600; }
+    .stat-value { font-size: 1.45rem; font-weight: 800; margin-top: 4px; color: var(--text); }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.87rem; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+    th { background: #f8fafc; color: var(--muted); font-weight: 700; font-size: 0.77rem; text-transform: uppercase; }
+
+    .status-pill { padding: 3px 8px; border-radius: 999px; font-size: 0.74rem; font-weight: 700; }
+    .pill-synced { background: #dcfce7; color: #166534; }
+    .pill-pending { background: #fef3c7; color: #92400e; }
+    .pill-inactive { background: #fee2e2; color: #991b1b; }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+    @media (max-width: 760px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.6);
+      display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 1000;
+    }
+    .modal {
+      background: #fff; border-radius: 12px; width: 100%; max-width: 440px;
+      max-height: 92vh; overflow-y: auto;
+      padding: 22px; box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+    }
+
+    .bt-toggle-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 12px; background: #f8fafc; border: 1px solid var(--border);
+      border-radius: 8px; margin: 12px 0;
+    }
+    .bt-toggle-row label { margin: 0; color: var(--text); font-size: 0.88rem; cursor: pointer; }
+
+    /* Clean light-background receipt & Z-report print layout */
+    #receiptArea {
+      background: #fff; color: #000; padding: 16px; border: 1px dashed #94a3b8;
+      font-family: 'Courier New', Courier, monospace; font-size: 0.84rem; line-height: 1.45;
+    }
+    .rcpt-center { text-align: center; }
+    .rcpt-line { border-top: 1px dashed #000; margin: 8px 0; }
+    .rcpt-row { display: flex; justify-content: space-between; gap: 8px; }
+
+    #toast {
+      position: fixed; bottom: 20px; right: 20px; background: #0f172a; color: #fff;
+      padding: 12px 18px; border-radius: 8px; font-size: 0.88rem; font-weight: 600;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2); z-index: 2000; opacity: 0; pointer-events: none; transition: 0.25s;
+    }
+    #toast.show { opacity: 1; }
+
+    @media print {
+      body * { visibility: hidden; }
+      #receiptArea, #receiptArea * { visibility: visible; }
+      #receiptArea {
+        position: fixed; left: 0; top: 0; width: 100%; max-width: 310px;
+        border: none; padding: 0; margin: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- LOGIN VIEW -->
+  <section id="loginView">
+    <div class="login-card">
+      <div class="login-header">
+        <h1 id="loginStationTitle">Eco Oil Fuel Station POS</h1>
+        <p>Strict Session Lock • Idle &amp; Refresh Auto-Logout</p>
+      </div>
+
+      <form id="loginForm">
+        <div class="form-group">
+          <label for="loginUser">Username</label>
+          <input type="text" id="loginUser" placeholder="Enter username" required autocomplete="username" />
+        </div>
+        <div class="form-group">
+          <label for="loginPass">Password</label>
+          <input type="password" id="loginPass" placeholder="Enter password" required autocomplete="current-password" />
+        </div>
+        <button type="submit" id="loginSubmitBtn" class="btn btn-primary" style="width:100%;">Sign In</button>
+      </form>
+
+      <div id="loginMsg" class="auth-msg hidden"></div>
+
+      <div class="login-status-bar">
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <span id="loginNetBadge" class="badge badge-online">● Online</span>
+          <span id="loginDbBadge" class="badge badge-warn">Drive Not Linked</span>
+        </div>
+        <button type="button" id="loginUrlBtn" class="btn btn-outline btn-sm" onclick="openQuickUrlModal()">⚙ Drive URL</button>
+      </div>
+
+      <button type="button" id="installPwaBtn" class="btn btn-outline hidden" style="width:100%; margin-top:12px;" onclick="installPWA()">
+        ⬇ Install Eco Oil POS App
+      </button>
+    </div>
+  </section>
+
+  <!-- MAIN APP VIEW -->
+  <section id="appView" class="hidden">
+    <header>
+      <div class="brand">
+        <h2 id="headerStationName">⛽ Eco Oil POS</h2>
+        <span id="userBadge" class="badge badge-role">User</span>
+        <span id="authSourceBadge" class="badge badge-online">Sheet Verified</span>
+      </div>
+      <div class="header-actions">
+        <button type="button" id="btHeaderBtn" class="badge badge-bt-off" onclick="openBtModal()" title="Configure 58mm Bluetooth Thermal Printer">🖨 BT: Not Connected</button>
+        <span id="idleTimerBadge" class="badge badge-role" title="Auto-logout countdown on inactivity">⏱ 15:00</span>
+        <span id="netStatusBadge" class="badge badge-online">● Online</span>
+        <span id="pendingBadge" class="badge badge-warn hidden">0 Pending</span>
+        <button id="syncBtn" class="btn btn-primary btn-sm" onclick="syncWithDrive()">↻ Sync Drive</button>
+        <button class="btn btn-outline btn-sm" onclick="logout()">Logout</button>
+      </div>
+    </header>
+
+    <nav>
+      <button class="nav-btn active" data-tab="posTab" onclick="switchTab('posTab')">POS Terminal</button>
+      <button class="nav-btn" data-tab="historyTab" onclick="switchTab('historyTab')">Sales History</button>
+      <button class="nav-btn" data-tab="shiftTab" onclick="switchTab('shiftTab')">Shift Closing &amp; Meters</button>
+      <button class="nav-btn admin-only hidden" data-tab="pricesTab" onclick="switchTab('pricesTab')">Fuel Prices</button>
+      <button class="nav-btn admin-only hidden" data-tab="usersTab" onclick="switchTab('usersTab')">Cashiers &amp; Users</button>
+      <button class="nav-btn admin-only hidden" data-tab="settingsTab" onclick="switchTab('settingsTab')">Google Drive DB &amp; Station</button>
+    </nav>
+
+    <main>
+      <!-- TAB 1: POS TERMINAL -->
+      <div id="posTab" class="tab-panel">
+        <div class="pos-grid">
+          <div class="card">
+            <h3>1. Select Fuel Type</h3>
+            <div id="fuelGrid" class="fuel-grid"></div>
+
+            <h3>2. Sale Amount or Liters</h3>
+            <div class="mode-switch">
+              <button type="button" id="modeAmountBtn" class="mode-btn active" onclick="setSaleMode('amount')">By Amount (₱)</button>
+              <button type="button" id="modeLitersBtn" class="mode-btn" onclick="setSaleMode('liters')">By Liters (L)</button>
+            </div>
+
+            <div class="form-group">
+              <label id="saleInputLabel" for="saleInput">Enter Peso Amount (₱)</label>
+              <input type="number" id="saleInput" step="0.01" min="0" placeholder="0.00" oninput="recalcSale()" />
+              <div id="quickPresets" class="quick-grid"></div>
+            </div>
+
+            <div class="grid-2" style="margin-top:14px;">
+              <div class="form-group">
+                <label for="paymentMethod">Payment Method</label>
+                <select id="paymentMethod" onchange="recalcSale()">
+                  <option value="Cash">Cash</option>
+                  <option value="GCash">GCash</option>
+                  <option value="Card">Card</option>
+                  <option value="PO / Fleet">PO / Fleet Account</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="plateNo">Plate No. / Reference (Optional)</label>
+                <input type="text" id="plateNo" placeholder="e.g. ABC 1234" />
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>3. Checkout Summary</h3>
+            <div class="summary-box">
+              <div class="summary-row"><span>Fuel Selected</span><strong id="sumFuel">—</strong></div>
+              <div class="summary-row"><span>Price per Liter</span><strong id="sumPrice">₱0.00</strong></div>
+              <div class="summary-row"><span>Volume Dispensed</span><strong id="sumLiters">0.000 L</strong></div>
+              <div class="summary-total"><span>TOTAL</span><span id="sumTotal">₱0.00</span></div>
+            </div>
+
+            <div id="cashTenderGroup" class="form-group">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px;">
+                <label for="cashTendered" style="margin:0;">Cash Tendered (₱)</label>
+                <button type="button" class="btn btn-outline btn-sm" onclick="setExactCash()">Exact Amount</button>
+              </div>
+              <input type="number" id="cashTendered" step="0.01" min="0" placeholder="0.00" oninput="recalcSale()" />
+            </div>
+
+            <div id="changeBox" class="change-box">
+              <span>CHANGE</span>
+              <span id="sumChange">₱0.00</span>
+            </div>
+
+            <button id="completeSaleBtn" class="btn btn-primary" style="width:100%; padding:14px; font-size:1rem;" onclick="completeSale()" disabled>
+              Complete Sale &amp; Print Receipt
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: SALES HISTORY -->
+      <div id="historyTab" class="tab-panel hidden">
+        <div class="stats-grid">
+          <div class="stat-card"><div class="stat-label">Today's Sales</div><div id="statSales" class="stat-value">₱0.00</div></div>
+          <div class="stat-card"><div class="stat-label">Today's Volume</div><div id="statLiters" class="stat-value">0.00 L</div></div>
+          <div class="stat-card"><div class="stat-label">Transactions Today</div><div id="statCount" class="stat-value">0</div></div>
+          <div class="stat-card"><div class="stat-label">Waiting for Drive Sync</div><div id="statPending" class="stat-value">0</div></div>
+        </div>
+
+        <div class="card">
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:14px;">
+            <h3 style="margin:0;">Transaction Records</h3>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <input type="date" id="historyDateFilter" style="width:auto;" onchange="renderHistory()" />
+              <input type="text" id="historySearch" placeholder="Search cashier, fuel, plate..." style="width:200px;" oninput="renderHistory()" />
+              <button class="btn btn-outline btn-sm" onclick="exportCSV()">Export CSV</button>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Date/Time</th>
+                  <th>Tx ID</th>
+                  <th>Cashier</th>
+                  <th>Fuel</th>
+                  <th>Liters</th>
+                  <th>Total</th>
+                  <th>Payment</th>
+                  <th>Plate</th>
+                  <th>Sync</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="historyBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 3: SHIFT CLOSING & PUMP METER READINGS -->
+      <div id="shiftTab" class="tab-panel hidden">
+        <div class="pos-grid">
+          <div class="card">
+            <h3>1. Shift Details &amp; Pump Meter Readings</h3>
+            <div class="grid-3" style="margin-bottom:16px;">
+              <div class="form-group">
+                <label for="shiftDate">Shift Date</label>
+                <input type="date" id="shiftDate" onchange="recalcShift()" />
+              </div>
+              <div class="form-group">
+                <label for="shiftLabel">Shift Schedule</label>
+                <select id="shiftLabel">
+                  <option value="Morning Shift">Morning Shift</option>
+                  <option value="Afternoon Shift">Afternoon Shift</option>
+                  <option value="Night Shift">Night Shift</option>
+                  <option value="Full Day">Full Day</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="shiftCashierSelect">Cashier Scope</label>
+                <select id="shiftCashierSelect" onchange="recalcShift()"></select>
+              </div>
+            </div>
+
+            <div class="table-wrap" style="margin-bottom:14px;">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Fuel Pump</th>
+                    <th>Opening Meter</th>
+                    <th>Closing Meter</th>
+                    <th>Meter Liters</th>
+                  </tr>
+                </thead>
+                <tbody id="meterInputsBody"></tbody>
+              </table>
+            </div>
+
+            <div class="form-group" style="margin-bottom:0;">
+              <label for="shiftNotes">Shift Remarks / Handover Notes (Optional)</label>
+              <textarea id="shiftNotes" rows="2" placeholder="e.g. Pump 2 calibrated, GCash refs checked"></textarea>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>2. Shift Reconciliation (Z-Report)</h3>
+            <div class="summary-box">
+              <div class="summary-row"><span>POS Transactions</span><strong id="shTxCount">0</strong></div>
+              <div class="summary-row"><span>POS Cash Sales</span><strong id="shCashSales">₱0.00</strong></div>
+              <div class="summary-row"><span>POS Non-Cash (GCash/Card/PO)</span><strong id="shNonCashSales">₱0.00</strong></div>
+              <div class="summary-total"><span>TOTAL POS SALES</span><span id="shTotalSales">₱0.00</span></div>
+            </div>
+
+            <div class="summary-box">
+              <div class="summary-row"><span>POS Liters Sold</span><strong id="shPosLiters">0.000 L</strong></div>
+              <div class="summary-row"><span>Pump Meter Liters</span><strong id="shMeterLiters">0.000 L</strong></div>
+              <div class="summary-row" style="margin-bottom:0;">
+                <span>Meter vs. POS Variance</span>
+                <strong id="shLitersVar">0.000 L</strong>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="shActualCash">Actual Cash Counted in Drawer (₱)</label>
+              <input type="number" id="shActualCash" step="0.01" min="0" placeholder="0.00" oninput="recalcShift()" />
+            </div>
+
+            <div id="shCashVarBox" class="change-box">
+              <span>CASH OVER / SHORT</span>
+              <span id="shCashVar">₱0.00</span>
+            </div>
+
+            <button class="btn btn-primary" style="width:100%; padding:13px;" onclick="submitShiftReport()">
+              Submit Shift Report &amp; Print
+            </button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Submitted Shift Closing Reports</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Shift</th>
+                  <th>Cashier</th>
+                  <th>POS Sales</th>
+                  <th>Actual Cash</th>
+                  <th>Cash Over/Short</th>
+                  <th>Meter vs POS (L)</th>
+                  <th>Sync</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="shiftsHistoryBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 4: FUEL PRICES (ADMIN ONLY) -->
+      <div id="pricesTab" class="tab-panel hidden">
+        <div class="grid-2">
+          <div class="card">
+            <h3>Update Fuel Prices</h3>
+            <div id="priceList"></div>
+          </div>
+
+          <div class="card">
+            <h3>Add New Fuel Product</h3>
+            <form id="addProductForm">
+              <div class="form-group">
+                <label for="newProdName">Fuel Name</label>
+                <input type="text" id="newProdName" placeholder="e.g. Premium 97" required />
+              </div>
+              <div class="form-group">
+                <label for="newProdPrice">Price per Liter (₱)</label>
+                <input type="number" id="newProdPrice" step="0.01" min="0.01" placeholder="65.00" required />
+              </div>
+              <div class="form-group">
+                <label for="newProdColor">Card Accent Color</label>
+                <input type="color" id="newProdColor" value="#2563eb" style="height:42px; padding:4px;" />
+              </div>
+              <button type="submit" class="btn btn-primary" style="width:100%;">Add Fuel Product</button>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 5: USERS & CASHIERS (ADMIN ONLY) -->
+      <div id="usersTab" class="tab-panel hidden">
+        <div class="grid-2">
+          <div class="card">
+            <h3>Registered Accounts (Synced with Google Sheet)</h3>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Username</th>
+                    <th>Full Name</th>
+                    <th>Role</th>
+                    <th>Status</th>
+                    <th>Last Login</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="usersBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3 id="userFormTitle">Add New Cashier / User</h3>
+            <form id="userForm">
+              <input type="hidden" id="editModeUsername" value="" />
+              <div class="form-group">
+                <label for="uUsername">Username</label>
+                <input type="text" id="uUsername" placeholder="e.g. cashier2" required />
+              </div>
+              <div class="form-group">
+                <label for="uFullName">Full Name</label>
+                <input type="text" id="uFullName" placeholder="e.g. Juan Dela Cruz" required />
+              </div>
+              <div class="form-group">
+                <label for="uPassword">Password</label>
+                <input type="text" id="uPassword" placeholder="Enter password" required />
+              </div>
+              <div class="grid-2">
+                <div class="form-group">
+                  <label for="uRole">Role</label>
+                  <select id="uRole">
+                    <option value="Cashier">Cashier</option>
+                    <option value="Admin">Admin</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="uStatus">Status</label>
+                  <select id="uStatus">
+                    <option value="Active">Active</option>
+                    <option value="Inactive">Inactive</option>
+                  </select>
+                </div>
+              </div>
+              <div style="display:flex; gap:8px;">
+                <button type="submit" class="btn btn-primary" style="flex:1;">Save Account</button>
+                <button type="button" id="cancelEditUserBtn" class="btn btn-outline hidden" onclick="resetUserForm()">Cancel</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 6: GOOGLE DRIVE DB & STATION SETTINGS (ADMIN ONLY) -->
+      <div id="settingsTab" class="tab-panel hidden">
+        <div class="grid-2">
+          <div class="card">
+            <h3>Google Drive (Apps Script) Connection</h3>
+            <p id="hardcodeNotice" class="auth-msg auth-info hidden" style="margin-bottom:12px;">
+              Hardcoded Drive URL is active in index.html. Cashiers connect automatically without manual setup.
+            </p>
+            <div class="form-group">
+              <label for="gasUrlInput">Google Apps Script Web App URL (must end in /exec)</label>
+              <input type="url" id="gasUrlInput" placeholder="https://script.google.com/macros/s/.../exec" />
+            </div>
+            <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:12px;">
+              <button class="btn btn-primary" onclick="saveDriveUrl()">Save &amp; Sync Now</button>
+              <button class="btn btn-outline" onclick="testDriveConnection()">Test API</button>
+              <button class="btn btn-outline" onclick="clearDriveUrl()">Clear Local URL</button>
+            </div>
+            <p id="sheetNameInfo" style="margin-top:14px; font-size:0.84rem; color:var(--text); font-weight:600;"></p>
+            <p id="lastSyncInfo" style="margin-top:4px; font-size:0.83rem; color:var(--muted);">Last synced: Never</p>
+          </div>
+
+          <div class="card">
+            <h3>Station, Receipt &amp; Security Settings</h3>
+            <form id="stationSettingsForm">
+              <div class="form-group">
+                <label for="setStationName">Station Name</label>
+                <input type="text" id="setStationName" required />
+              </div>
+              <div class="form-group">
+                <label for="setStationAddress">Station Address / Branch</label>
+                <input type="text" id="setStationAddress" />
+              </div>
+              <div class="form-group">
+                <label for="setReceiptFooter">Receipt Footer Message</label>
+                <input type="text" id="setReceiptFooter" />
+              </div>
+              <div class="form-group">
+                <label for="setIdleTimeout">Idle Auto-Logout Timer (Minutes, 0 = Off)</label>
+                <input type="number" id="setIdleTimeout" min="0" max="120" step="1" required />
+              </div>
+              <button type="submit" class="btn btn-primary" style="width:100%;">Save Station &amp; Security Settings</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </main>
+  </section>
+
+  <!-- RECEIPT / SHIFT REPORT MODAL -->
+  <div id="receiptModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div id="receiptArea"></div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:16px;">
+        <button id="modalBtPrintBtn" class="btn btn-bt" style="flex:1;" onclick="btPrintCurrentModal()">⚡ BT Print (58mm)</button>
+        <button class="btn btn-outline" style="flex:1;" onclick="window.print()">🖨 System Print</button>
+        <button class="btn btn-outline" onclick="closeReceiptModal()">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- BLUETOOTH 58MM PRINTER MODAL -->
+  <div id="btModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <h3 style="margin-bottom:8px;">58mm Bluetooth Thermal Printer</h3>
+      <p style="font-size:0.83rem; color:var(--muted); margin-bottom:12px; line-height:1.45;">
+        Connect a BLE-capable 58mm ESC/POS receipt printer (Android Chrome / Desktop Chrome over HTTPS).
+      </p>
+
+      <div id="btSupportWarn" class="auth-msg auth-err hidden" style="margin-bottom:12px;">
+        Web Bluetooth is not supported in this browser or context. Use Chrome on Android/Desktop via HTTPS (GitHub Pages).
+      </div>
+
+      <div class="summary-box" style="margin-bottom:12px;">
+        <div class="summary-row" style="margin-bottom:4px;">
+          <span>Status</span>
+          <strong id="btModalStatus">Disconnected</strong>
+        </div>
+        <div class="summary-row" style="margin-bottom:0;">
+          <span>Printer Name</span>
+          <strong id="btModalName">—</strong>
+        </div>
+      </div>
+
+      <div class="bt-toggle-row">
+        <label for="btAutoPrintToggle">Auto-Print 58mm Receipt on Sale</label>
+        <input type="checkbox" id="btAutoPrintToggle" onchange="toggleBtAutoPrint()" />
+      </div>
+
+      <div style="display:flex; flex-direction:column; gap:8px; margin-top:14px;">
+        <button id="btConnectBtn" class="btn btn-bt" onclick="btConnectPrinter()">🔗 Pair / Connect Printer</button>
+        <button id="btTestPrintBtn" class="btn btn-primary" onclick="btPrintTest()" disabled>🧾 Print 58mm Test Receipt</button>
+        <button id="btDisconnectBtn" class="btn btn-outline hidden" onclick="btDisconnectPrinter()">Disconnect Printer</button>
+        <button class="btn btn-outline" onclick="closeBtModal()">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- QUICK URL MODAL (FROM LOGIN SCREEN) -->
+  <div id="quickUrlModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <h3 style="margin-bottom:10px;">Link Google Sheet Database</h3>
+      <p style="font-size:0.83rem; color:var(--muted); margin-bottom:12px;">
+        Paste your deployed Apps Script Web App URL (ending in <code>/exec</code>).
+      </p>
+      <div class="form-group">
+        <label for="quickGasUrl">Apps Script Web App URL</label>
+        <input type="url" id="quickGasUrl" placeholder="https://script.google.com/macros/s/.../exec" />
+      </div>
+      <div style="display:flex; gap:8px;">
+        <button class="btn btn-primary" style="flex:1;" onclick="saveQuickUrl()">Save &amp; Connect</button>
+        <button class="btn btn-outline" onclick="closeQuickUrlModal()">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+
+  <script>
+    // =========================================================================
+    // HARDCODED GOOGLE APPS SCRIPT WEB APP URL
+    // =========================================================================
+    const HARDCODED_GAS_URL = 'https://script.google.com/macros/s/AKfycbzQ3EmY6_enzKNa3wa9qPS0jdn4Pi8aBXIW99HSj_f29BmnDsJPIlpvYFVLypr90gRdFw/exec';
+
+    // === STORAGE KEYS & DEFAULTS ===
+    const KEYS = {
+      USERS: 'ecooil_pos_users',
+      PRODUCTS: 'ecooil_pos_products',
+      TRANSACTIONS: 'ecooil_pos_tx',
+      SHIFTS: 'ecooil_pos_shifts',
+      SETTINGS: 'ecooil_pos_settings',
+      PENDING_TX: 'ecooil_pos_pending_tx',
+      PENDING_SHIFTS: 'ecooil_pos_pending_shifts',
+      PENDING_ACTIONS: 'ecooil_pos_pending_actions',
+      GAS_URL: 'ecooil_pos_gas_url',
+      SHEET_NAME: 'ecooil_pos_sheet_name',
+      LAST_SYNC: 'ecooil_pos_last_sync',
+      BT_AUTOPRINT: 'ecooil_pos_bt_autoprint',
+      LEGACY_SESSION: 'ecooil_pos_session'
+    };
+
+    const DEFAULT_USERS = [
+      { username: 'admin', password: 'admin123', role: 'Admin', fullName: 'Station Administrator', status: 'Active', lastLogin: '' },
+      { username: 'cashier1', password: '1234', role: 'Cashier', fullName: 'Pump Attendant 1', status: 'Active', lastLogin: '' }
+    ];
+
+    const DEFAULT_PRODUCTS = [
+      { id: 'FUEL-1', name: 'Diesel', price: 58.50, unit: 'L', color: '#f59e0b' },
+      { id: 'FUEL-2', name: 'Unleaded 91', price: 61.25, unit: 'L', color: '#10b981' },
+      { id: 'FUEL-3', name: 'Premium 95', price: 64.80, unit: 'L', color: '#ef4444' }
+    ];
+
+    const DEFAULT_SETTINGS = {
+      stationName: 'ECO OIL GAS STATION',
+      stationAddress: 'Main Pump Station Terminal',
+      receiptFooter: 'Thank you for fueling with Eco Oil! Drive safely.',
+      idleTimeoutMinutes: 15
+    };
+
+    // === STATE (currentUser stays strictly in RAM — clears on refresh & close) ===
+    let state = {
+      users: [],
+      products: [],
+      transactions: [],
+      shifts: [],
+      settings: { ...DEFAULT_SETTINGS },
+      pendingTx: [],
+      pendingShifts: [],
+      pendingActions: [],
+      gasUrl: '',
+      isHardcodedUrl: false,
+      sheetName: '',
+      currentUser: null,
+      authSource: 'Offline Cache',
+      selectedFuelId: null,
+      saleMode: 'amount',
+      isSyncing: false,
+      idleDeadline: 0,
+      idleIntervalId: null,
+      idleWarned: false,
+      lastActivityReset: 0,
+      btAutoPrint: false,
+      currentModalDoc: null // { type: 'sale' | 'shift', data: obj }
+    };
+
+    // === WEB BLUETOOTH 58MM THERMAL PRINTER ENGINE ===
+    const BT_SERVICE_UUIDS = [
+      '000018f0-0000-1000-8000-00805f9b34fb', // Standard BLE Printer (GOOJPRT, RPP02N, MPT-II, Xprinter)
+      'e7810a71-73ae-499d-8c15-faa9aef0c3f2', // Star / Generic BLE Thermal
+      '49535343-fe7d-4ae5-8fa9-9fafd205e455', // Microchip / ISSC Transparent UART
+      '0000ae30-0000-1000-8000-00805f9b34fb', // JDY / Generic Chinese 58mm
+      '0000ff00-0000-1000-8000-00805f9b34fb', // Common POS-58 BLE Service
+      '0000fee7-0000-1000-8000-00805f9b34fb', // Alternate Thermal Service
+      '0000ffe0-0000-1000-8000-00805f9b34fb'  // HM-10 / Serial BLE Bridge
+    ];
+
+    const BT_PREFERRED_CHAR_UUIDS = [
+      '00002af1-0000-1000-8000-00805f9b34fb',
+      'bef8d6c9-9c21-4c9e-b632-bd58c1009f9f',
+      '49535343-8841-43f4-a8d4-ecbe34729bb3',
+      '0000ae01-0000-1000-8000-00805f9b34fb',
+      '0000ff02-0000-1000-8000-00805f9b34fb',
+      '0000ffe1-0000-1000-8000-00805f9b34fb'
+    ];
+
+    const btPrinter = {
+      device: null,
+      characteristic: null,
+      name: '',
+      isPrinting: false
+    };
+
+    function isBtConnected() {
+      return Boolean(btPrinter.device && btPrinter.device.gatt && btPrinter.device.gatt.connected && btPrinter.characteristic);
+    }
+
+    function updateBtUI() {
+      const connected = isBtConnected();
+      const hdrBtn = document.getElementById('btHeaderBtn');
+      if (hdrBtn) {
+        hdrBtn.textContent = connected ? `🖨 BT: ${btPrinter.name || '58mm Ready'}` : '🖨 BT: Not Connected';
+        hdrBtn.className = 'badge ' + (connected ? 'badge-bt-on' : 'badge-bt-off');
+      }
+
+      const stEl = document.getElementById('btModalStatus');
+      const nmEl = document.getElementById('btModalName');
+      const testBtn = document.getElementById('btTestPrintBtn');
+      const discBtn = document.getElementById('btDisconnectBtn');
+      const connBtn = document.getElementById('btConnectBtn');
+      const modalPrintBtn = document.getElementById('modalBtPrintBtn');
+      const autoToggle = document.getElementById('btAutoPrintToggle');
+
+      if (stEl) {
+        stEl.textContent = connected ? 'Connected (Ready)' : 'Disconnected';
+        stEl.style.color = connected ? 'var(--success)' : 'var(--muted)';
+      }
+      if (nmEl) nmEl.textContent = connected ? (btPrinter.name || 'BLE Thermal Printer') : '—';
+      if (testBtn) testBtn.disabled = !connected;
+      if (discBtn) discBtn.classList.toggle('hidden', !connected);
+      if (connBtn) connBtn.textContent = connected ? '🔄 Switch Printer' : '🔗 Pair / Connect Printer';
+      if (modalPrintBtn) {
+        modalPrintBtn.textContent = connected ? '⚡ BT Print (58mm)' : '🔗 Connect & BT Print';
+      }
+      if (autoToggle) autoToggle.checked = Boolean(state.btAutoPrint);
+    }
+
+    function openBtModal() {
+      const supported = Boolean(navigator.bluetooth);
+      document.getElementById('btSupportWarn').classList.toggle('hidden', supported);
+      document.getElementById('btConnectBtn').disabled = !supported;
+      updateBtUI();
+      document.getElementById('btModal').classList.remove('hidden');
+    }
+
+    function closeBtModal() {
+      document.getElementById('btModal').classList.add('hidden');
+    }
+
+    function toggleBtAutoPrint() {
+      state.btAutoPrint = document.getElementById('btAutoPrintToggle').checked;
+      localStorage.setItem(KEYS.BT_AUTOPRINT, state.btAutoPrint ? '1' : '0');
+      showToast(state.btAutoPrint ? 'Auto 58mm BT Print enabled.' : 'Auto 58mm BT Print disabled.');
+    }
+
+    async function btFindWritableCharacteristic(server) {
+      const services = await server.getPrimaryServices();
+      const candidates = [];
+
+      for (const svc of services) {
+        // Skip standard Generic Access (0x1800) and Generic Attribute (0x1801)
+        const sUuid = svc.uuid.toLowerCase();
+        if (sUuid.startsWith('00001800') || sUuid.startsWith('00001801')) continue;
+
+        try {
+          const chars = await svc.getCharacteristics();
+          for (const ch of chars) {
+            if (ch.properties.writeWithoutResponse || ch.properties.write) {
+              candidates.push(ch);
+            }
+          }
+        } catch {
+          // Skip unreadable services
+        }
+      }
+
+      if (!candidates.length) return null;
+
+      // Prefer known ESC/POS printer write characteristics
+      for (const pref of BT_PREFERRED_CHAR_UUIDS) {
+        const match = candidates.find(c => c.uuid.toLowerCase() === pref);
+        if (match) return match;
+      }
+
+      // Otherwise prefer writeWithoutResponse for faster thermal streaming
+      return candidates.find(c => c.properties.writeWithoutResponse) || candidates[0];
+    }
+
+    async function btConnectPrinter() {
+      if (!navigator.bluetooth) {
+        showToast('Web Bluetooth requires Chrome on Android/Desktop over HTTPS.');
+        return false;
+      }
+
+      const btn = document.getElementById('btConnectBtn');
+      if (btn) { btn.disabled = true; btn.textContent = 'Scanning BLE devices...'; }
+
+      try {
+        const device = await navigator.bluetooth.requestDevice({
+          acceptAllDevices: true,
+          optionalServices: BT_SERVICE_UUIDS
+        });
+
+        device.addEventListener('gattserverdisconnected', () => {
+          btPrinter.characteristic = null;
+          updateBtUI();
+          showToast('Bluetooth printer disconnected.');
+        });
+
+        const server = await device.gatt.connect();
+        const characteristic = await btFindWritableCharacteristic(server);
+
+        if (!characteristic) {
+          device.gatt.disconnect();
+          throw new Error('No writable BLE printer channel found. Ensure printer supports BLE (not Classic-only SPP).');
+        }
+
+        btPrinter.device = device;
+        btPrinter.characteristic = characteristic;
+        btPrinter.name = device.name || '58mm Thermal';
+        updateBtUI();
+        showToast('Connected to ' + btPrinter.name);
+        return true;
+      } catch (err) {
+        if (err && err.name !== 'NotFoundError') {
+          showToast('BT Connect failed: ' + err.message);
+        }
+        updateBtUI();
+        return false;
+      } finally {
+        if (btn) { btn.disabled = false; updateBtUI(); }
+      }
+    }
+
+    async function btEnsureConnected() {
+      if (isBtConnected()) return true;
+      if (btPrinter.device && btPrinter.device.gatt) {
+        try {
+          const server = await btPrinter.device.gatt.connect();
+          const ch = await btFindWritableCharacteristic(server);
+          if (ch) {
+            btPrinter.characteristic = ch;
+            updateBtUI();
+            return true;
+          }
+        } catch {
+          // Fall through to fresh pair prompt
+        }
+      }
+      return await btConnectPrinter();
+    }
+
+    function btDisconnectPrinter() {
+      if (btPrinter.device && btPrinter.device.gatt && btPrinter.device.gatt.connected) {
+        btPrinter.device.gatt.disconnect();
+      }
+      btPrinter.characteristic = null;
+      btPrinter.device = null;
+      btPrinter.name = '';
+      updateBtUI();
+      showToast('Printer disconnected.');
+    }
+
+    // ESC/POS byte helpers (58mm = 32 characters per line)
+    const ESC_WIDTH = 32;
+    const ESC_CMD = {
+      INIT: [0x1B, 0x40],
+      ALIGN_LEFT: [0x1B, 0x61, 0x00],
+      ALIGN_CENTER: [0x1B, 0x61, 0x01],
+      BOLD_ON: [0x1B, 0x45, 0x01],
+      BOLD_OFF: [0x1B, 0x45, 0x00],
+      SIZE_NORMAL: [0x1D, 0x21, 0x00],
+      SIZE_TALL: [0x1D, 0x21, 0x01],
+      FEED_4: [0x1B, 0x64, 0x04],
+      PARTIAL_CUT: [0x1D, 0x56, 0x42, 0x00]
+    };
+
+    function btSafeText(str) {
+      return String(str ?? '')
+        .replace(/₱/g, 'PHP ')
+        .replace(/[–—]/g, '-')
+        .replace(/[“”]/g, '"')
+        .replace(/[‘’]/g, "'")
+        .replace(/[^\x20-\x7E\n]/g, '');
+    }
+
+    function btPeso(num) {
+      const n = Number(num || 0);
+      const sign = n < 0 ? '-' : '';
+      return sign + 'PHP ' + Math.abs(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function btLine(left, right) {
+      const l = btSafeText(left);
+      const r = btSafeText(right);
+      const gap = ESC_WIDTH - l.length - r.length;
+      if (gap >= 1) return l + ' '.repeat(gap) + r;
+      const maxL = Math.max(1, ESC_WIDTH - r.length - 1);
+      return l.slice(0, maxL) + ' ' + r;
+    }
+
+    function btWrap(text) {
+      const clean = btSafeText(text).trim();
+      if (!clean) return [];
+      const words = clean.split(/\s+/);
+      const lines = [];
+      let cur = '';
+      for (const w of words) {
+        if (!cur) {
+          cur = w.length > ESC_WIDTH ? w.slice(0, ESC_WIDTH) : w;
+        } else if (cur.length + 1 + w.length <= ESC_WIDTH) {
+          cur += ' ' + w;
+        } else {
+          lines.push(cur);
+          cur = w.length > ESC_WIDTH ? w.slice(0, ESC_WIDTH) : w;
+        }
+      }
+      if (cur) lines.push(cur);
+      return lines;
+    }
+
+    function btMakeBuilder() {
+      const chunks = [];
+      const enc = new TextEncoder();
+      return {
+        cmd(bytes) { chunks.push(new Uint8Array(bytes)); },
+        text(str) { chunks.push(enc.encode(btSafeText(str) + '\n')); },
+        hr() { chunks.push(enc.encode('-'.repeat(ESC_WIDTH) + '\n')); },
+        toUint8Array() {
+          const total = chunks.reduce((s, c) => s + c.length, 0);
+          const out = new Uint8Array(total);
+          let off = 0;
+          for (const c of chunks) { out.set(c, off); off += c.length; }
+          return out;
+        }
+      };
+    }
+
+    function buildSaleEscPos(tx) {
+      const st = state.settings;
+      const b = btMakeBuilder();
+      const dt = new Date(tx.timestamp).toLocaleString('en-PH', {
+        year: 'numeric', month: '2-digit', day: '2-digit',
+        hour: '2-digit', minute: '2-digit', hour12: true
+      });
+
+      b.cmd(ESC_CMD.INIT);
+      b.cmd(ESC_CMD.ALIGN_CENTER);
+      b.cmd(ESC_CMD.BOLD_ON);
+      b.cmd(ESC_CMD.SIZE_TALL);
+      btWrap(st.stationName || 'ECO OIL GAS STATION').forEach(l => b.text(l));
+      b.cmd(ESC_CMD.SIZE_NORMAL);
+      b.cmd(ESC_CMD.BOLD_OFF);
+      if (st.stationAddress) btWrap(st.stationAddress).forEach(l => b.text(l));
+      b.text('Official Pump Receipt');
+
+      b.cmd(ESC_CMD.ALIGN_LEFT);
+      b.hr();
+      b.text(btLine('Receipt:', tx.id));
+      b.text(btLine('Date:', dt));
+      b.text(btLine('Cashier:', tx.cashier));
+      if (tx.plateNo) b.text(btLine('Plate No:', tx.plateNo));
+      b.hr();
+
+      b.cmd(ESC_CMD.BOLD_ON);
+      b.text(btLine(tx.fuelName, btPeso(tx.totalAmount)));
+      b.cmd(ESC_CMD.BOLD_OFF);
+      b.text(`${Number(tx.liters).toFixed(3)} L x ${btPeso(tx.pricePerLiter)}/L`);
+      b.hr();
+
+      b.cmd(ESC_CMD.BOLD_ON);
+      b.cmd(ESC_CMD.SIZE_TALL);
+      b.text(btLine('TOTAL DUE', btPeso(tx.totalAmount)));
+      b.cmd(ESC_CMD.SIZE_NORMAL);
+      b.cmd(ESC_CMD.BOLD_OFF);
+      b.text(btLine(`Pay (${tx.paymentMethod}):`, btPeso(tx.cashTendered)));
+      b.text(btLine('Change:', btPeso(tx.change)));
+      b.hr();
+
+      b.cmd(ESC_CMD.ALIGN_CENTER);
+      btWrap(st.receiptFooter || 'Thank you for fueling with Eco Oil!').forEach(l => b.text(l));
+      b.cmd(ESC_CMD.FEED_4);
+      b.cmd(ESC_CMD.PARTIAL_CUT);
+      return b.toUint8Array();
+    }
+
+    function buildShiftEscPos(sh) {
+      const st = state.settings;
+      const b = btMakeBuilder();
+
+      b.cmd(ESC_CMD.INIT);
+      b.cmd(ESC_CMD.ALIGN_CENTER);
+      b.cmd(ESC_CMD.BOLD_ON);
+      b.cmd(ESC_CMD.SIZE_TALL);
+      btWrap(st.stationName || 'ECO OIL GAS STATION').forEach(l => b.text(l));
+      b.cmd(ESC_CMD.SIZE_NORMAL);
+      if (st.stationAddress) {
+        b.cmd(ESC_CMD.BOLD_OFF);
+        btWrap(st.stationAddress).forEach(l => b.text(l));
+        b.cmd(ESC_CMD.BOLD_ON);
+      }
+      b.text('SHIFT CLOSING REPORT (Z-READ)');
+      b.cmd(ESC_CMD.BOLD_OFF);
+
+      b.cmd(ESC_CMD.ALIGN_LEFT);
+      b.hr();
+      b.text(btLine('Report ID:', sh.id));
+      b.text(btLine('Date:', sh.shiftDate));
+      b.text(btLine('Shift:', sh.shiftLabel));
+      b.text(btLine('Cashier:', sh.cashier));
+      b.hr();
+
+      b.cmd(ESC_CMD.BOLD_ON);
+      b.text('SALES SUMMARY');
+      b.cmd(ESC_CMD.BOLD_OFF);
+      b.text(btLine('Cash Sales:', btPeso(sh.posCashSales)));
+      b.text(btLine('Non-Cash:', btPeso(sh.posNonCashSales)));
+      b.cmd(ESC_CMD.BOLD_ON);
+      b.text(btLine('TOTAL POS:', btPeso(sh.posTotalSales)));
+      b.cmd(ESC_CMD.BOLD_OFF);
+      b.hr();
+
+      b.cmd(ESC_CMD.BOLD_ON);
+      b.text('CASH RECONCILIATION');
+      b.cmd(ESC_CMD.BOLD_OFF);
+      b.text(btLine('Actual Cash:', btPeso(sh.actualCash)));
+      b.cmd(ESC_CMD.BOLD_ON);
+      b.text(btLine('Over/Short:', btPeso(sh.cashVariance)));
+      b.cmd(ESC_CMD.BOLD_OFF);
+      b.hr();
+
+      b.cmd(ESC_CMD.BOLD_ON);
+      b.text('PUMP METER VS POS');
+      b.cmd(ESC_CMD.BOLD_OFF);
+      if (sh.meterSummary) {
+        sh.meterSummary.split('|').forEach(part => {
+          btWrap(part.trim()).forEach(l => b.text(l));
+        });
+      }
+      b.text(btLine('Meter Liters:', Number(sh.meterLiters).toFixed(3) + ' L'));
+      b.text(btLine('POS Liters:', Number(sh.posLiters).toFixed(3) + ' L'));
+      b.cmd(ESC_CMD.BOLD_ON);
+      b.text(btLine('Variance (L):', Number(sh.litersVariance).toFixed(3) + ' L'));
+      b.cmd(ESC_CMD.BOLD_OFF);
+
+      if (sh.notes) {
+        b.hr();
+        btWrap('Notes: ' + sh.notes).forEach(l => b.text(l));
+      }
+
+      b.hr();
+      b.text('');
+      b.text('Cashier Sign: __________________');
+      b.text('');
+      b.text('Checked By:   __________________');
+      b.cmd(ESC_CMD.FEED_4);
+      b.cmd(ESC_CMD.PARTIAL_CUT);
+      return b.toUint8Array();
+    }
+
+    function buildTestEscPos() {
+      const st = state.settings;
+      const b = btMakeBuilder();
+      b.cmd(ESC_CMD.INIT);
+      b.cmd(ESC_CMD.ALIGN_CENTER);
+      b.cmd(ESC_CMD.BOLD_ON);
+      b.cmd(ESC_CMD.SIZE_TALL);
+      btWrap(st.stationName || 'ECO OIL GAS STATION').forEach(l => b.text(l));
+      b.cmd(ESC_CMD.SIZE_NORMAL);
+      b.text('58MM BLUETOOTH PRINT TEST');
+      b.cmd(ESC_CMD.BOLD_OFF);
+      b.cmd(ESC_CMD.ALIGN_LEFT);
+      b.hr();
+      b.text('12345678901234567890123456789012');
+      b.text(btLine('Printer:', btPrinter.name || 'BLE 58mm'));
+      b.text(btLine('Width:', '32 Chars (58mm)'));
+      b.text(btLine('Sample:', btPeso(1250.50)));
+      b.hr();
+      b.cmd(ESC_CMD.ALIGN_CENTER);
+      b.text('Printer is ready for Eco Oil POS');
+      b.cmd(ESC_CMD.FEED_4);
+      b.cmd(ESC_CMD.PARTIAL_CUT);
+      return b.toUint8Array();
+    }
+
+    async function btSendPayload(uint8Data) {
+      if (btPrinter.isPrinting) {
+        showToast('Printer is busy. Please wait...');
+        return false;
+      }
+      const ok = await btEnsureConnected();
+      if (!ok || !btPrinter.characteristic) return false;
+
+      btPrinter.isPrinting = true;
+      try {
+        const ch = btPrinter.characteristic;
+        const CHUNK_SIZE = 20; // Safe BLE MTU packet size across Android 58mm printers
+        for (let i = 0; i < uint8Data.length; i += CHUNK_SIZE) {
+          const slice = uint8Data.slice(i, i + CHUNK_SIZE);
+          if (ch.properties.writeWithoutResponse && typeof ch.writeValueWithoutResponse === 'function') {
+            await ch.writeValueWithoutResponse(slice);
+          } else {
+            await ch.writeValue(slice);
+          }
+          await new Promise(r => setTimeout(r, 20));
+        }
+        showToast('Printed to ' + (btPrinter.name || '58mm BT Printer'));
+        return true;
+      } catch (err) {
+        console.error('BT Print Error:', err);
+        showToast('BT Print failed: ' + err.message);
+        btPrinter.characteristic = null;
+        updateBtUI();
+        return false;
+      } finally {
+        btPrinter.isPrinting = false;
+      }
+    }
+
+    async function btPrintTest() {
+      await btSendPayload(buildTestEscPos());
+    }
+
+    async function btPrintCurrentModal() {
+      if (!state.currentModalDoc) return;
+      const btn = document.getElementById('modalBtPrintBtn');
+      if (btn) { btn.disabled = true; btn.textContent = 'Printing...'; }
+      try {
+        const bytes = state.currentModalDoc.type === 'shift'
+          ? buildShiftEscPos(state.currentModalDoc.data)
+          : buildSaleEscPos(state.currentModalDoc.data);
+        await btSendPayload(bytes);
+      } finally {
+        if (btn) btn.disabled = false;
+        updateBtUI();
+      }
+    }
+
+    // === HELPERS ===
+    function loadJSON(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch {
+        return fallback;
+      }
+    }
+
+    function saveJSON(key, val) {
+      localStorage.setItem(key, JSON.stringify(val));
+    }
+
+    function fmtPeso(num) {
+      const n = Number(num || 0);
+      const sign = n < 0 ? '-' : '';
+      return sign + '₱' + Math.abs(n).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function esc(str) {
+      return String(str ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => t.classList.remove('show'), 3500);
+    }
+
+    function showLoginMessage(msg, isError) {
+      const el = document.getElementById('loginMsg');
+      if (!msg) {
+        el.classList.add('hidden');
+        return;
+      }
+      el.textContent = msg;
+      el.className = 'auth-msg ' + (isError ? 'auth-err' : 'auth-info');
+      el.classList.remove('hidden');
+    }
+
+    function todayISO() {
+      const d = new Date();
+      return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    }
+
+    function toLocalISODate(ts) {
+      const d = new Date(ts);
+      return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    }
+
+    function getIdleMinutes() {
+      const parsed = parseInt(state.settings.idleTimeoutMinutes, 10);
+      if (isNaN(parsed)) return DEFAULT_SETTINGS.idleTimeoutMinutes;
+      return Math.max(0, Math.min(120, parsed));
+    }
+
+    async function gasPost(url, payload, timeoutMs = 14000) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        const res = await fetch(url, {
+          method: 'POST',
+          redirect: 'follow',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload),
+          signal: controller.signal
+        });
+        const text = await res.text();
+        try {
+          return JSON.parse(text);
+        } catch {
+          throw new Error('Invalid response from Google Script. Redeploy with Access = Anyone.');
+        }
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    // === IDLE AUTO-LOGOUT MONITOR ===
+    function bindIdleEvents() {
+      const events = ['mousemove', 'mousedown', 'keydown', 'touchstart', 'click', 'scroll', 'input'];
+      events.forEach(evt => {
+        window.addEventListener(evt, handleUserActivity, { passive: true });
+      });
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible' && state.currentUser) {
+          checkIdleTick();
+        }
+      });
+    }
+
+    function handleUserActivity() {
+      if (!state.currentUser) return;
+      const now = Date.now();
+      if (now - state.lastActivityReset < 500) return;
+      state.lastActivityReset = now;
+      resetIdleTimer();
+    }
+
+    function resetIdleTimer() {
+      const mins = getIdleMinutes();
+      const badge = document.getElementById('idleTimerBadge');
+      if (mins <= 0) {
+        state.idleDeadline = 0;
+        if (badge) {
+          badge.textContent = '⏱ Lock: Off';
+          badge.className = 'badge badge-role';
+        }
+        return;
+      }
+      state.idleDeadline = Date.now() + mins * 60 * 1000;
+      state.idleWarned = false;
+      updateIdleBadge(mins * 60 * 1000);
+    }
+
+    function startIdleMonitor() {
+      stopIdleMonitor();
+      resetIdleTimer();
+      state.idleIntervalId = setInterval(checkIdleTick, 1000);
+    }
+
+    function stopIdleMonitor() {
+      if (state.idleIntervalId) {
+        clearInterval(state.idleIntervalId);
+        state.idleIntervalId = null;
+      }
+      state.idleDeadline = 0;
+      state.idleWarned = false;
+    }
+
+    function checkIdleTick() {
+      if (!state.currentUser) return;
+      const mins = getIdleMinutes();
+      if (mins <= 0) return;
+
+      const remaining = state.idleDeadline - Date.now();
+      if (remaining <= 0) {
+        logout(`Logged out automatically after ${mins} minute${mins === 1 ? '' : 's'} of inactivity.`);
+        return;
+      }
+
+      if (remaining <= 60000 && !state.idleWarned) {
+        state.idleWarned = true;
+        showToast('Inactivity warning: Auto-logout in 60 seconds.');
+      }
+      updateIdleBadge(remaining);
+    }
+
+    function updateIdleBadge(msRemaining) {
+      const badge = document.getElementById('idleTimerBadge');
+      if (!badge) return;
+      const totalSec = Math.max(0, Math.ceil(msRemaining / 1000));
+      const m = String(Math.floor(totalSec / 60)).padStart(2, '0');
+      const s = String(totalSec % 60).padStart(2, '0');
+      badge.textContent = `⏱ ${m}:${s}`;
+      badge.className = 'badge ' + (totalSec <= 60 ? 'badge-warn' : 'badge-role');
+    }
+
+    // === INITIALIZATION ===
+    function init() {
+      localStorage.removeItem(KEYS.LEGACY_SESSION);
+      sessionStorage.removeItem(KEYS.LEGACY_SESSION);
+
+      state.users = loadJSON(KEYS.USERS, DEFAULT_USERS);
+      state.products = loadJSON(KEYS.PRODUCTS, DEFAULT_PRODUCTS);
+      state.transactions = loadJSON(KEYS.TRANSACTIONS, []);
+      state.shifts = loadJSON(KEYS.SHIFTS, []);
+      state.settings = { ...DEFAULT_SETTINGS, ...loadJSON(KEYS.SETTINGS, {}) };
+      state.pendingTx = loadJSON(KEYS.PENDING_TX, []);
+      state.pendingShifts = loadJSON(KEYS.PENDING_SHIFTS, []);
+      state.pendingActions = loadJSON(KEYS.PENDING_ACTIONS, []);
+      state.sheetName = localStorage.getItem(KEYS.SHEET_NAME) || '';
+      state.btAutoPrint = localStorage.getItem(KEYS.BT_AUTOPRINT) === '1';
+
+      const trimmedHardcoded = HARDCODED_GAS_URL.trim();
+      if (trimmedHardcoded && trimmedHardcoded.startsWith('https://script.google.com/')) {
+        state.gasUrl = trimmedHardcoded;
+        state.isHardcodedUrl = true;
+      } else {
+        state.gasUrl = localStorage.getItem(KEYS.GAS_URL) || '';
+        state.isHardcodedUrl = false;
+      }
+
+      if (!localStorage.getItem(KEYS.USERS)) saveJSON(KEYS.USERS, state.users);
+      if (!localStorage.getItem(KEYS.PRODUCTS)) saveJSON(KEYS.PRODUCTS, state.products);
+
+      document.getElementById('historyDateFilter').value = todayISO();
+      document.getElementById('shiftDate').value = todayISO();
+      document.getElementById('gasUrlInput').value = state.gasUrl;
+
+      if (state.isHardcodedUrl) {
+        document.getElementById('hardcodeNotice').classList.remove('hidden');
+        document.getElementById('loginUrlBtn').classList.add('hidden');
+      }
+
+      bindIdleEvents();
+      applyStationBranding();
+      updateNetworkUI();
+      updateBtUI();
+
+      window.addEventListener('online', () => {
+        updateNetworkUI();
+        if (state.currentUser) {
+          showToast('Back online! Syncing with Google Drive...');
+          syncWithDrive(true);
+        }
+      });
+      window.addEventListener('offline', () => {
+        updateNetworkUI();
+        showToast('Offline mode active. Sales & shifts will save locally.');
+      });
+    }
+
+    function applyStationBranding() {
+      const name = state.settings.stationName || DEFAULT_SETTINGS.stationName;
+      document.getElementById('loginStationTitle').textContent = name;
+      document.getElementById('headerStationName').textContent = '⛽ ' + name;
+      document.getElementById('setStationName').value = state.settings.stationName || '';
+      document.getElementById('setStationAddress').value = state.settings.stationAddress || '';
+      document.getElementById('setReceiptFooter').value = state.settings.receiptFooter || '';
+      document.getElementById('setIdleTimeout').value = getIdleMinutes();
+    }
+
+    function updateNetworkUI() {
+      const online = navigator.onLine;
+      ['netStatusBadge', 'loginNetBadge'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.textContent = online ? '● Online' : '● Offline';
+        el.className = 'badge ' + (online ? 'badge-online' : 'badge-offline');
+      });
+
+      const dbBadge = document.getElementById('loginDbBadge');
+      if (state.gasUrl) {
+        dbBadge.textContent = online
+          ? (state.isHardcodedUrl ? '✓ Station Drive Pre-Linked' : '✓ Google Sheet Login Active')
+          : 'Offline Cache Ready';
+        dbBadge.className = 'badge ' + (online ? 'badge-online' : 'badge-warn');
+      } else {
+        dbBadge.textContent = 'Drive Not Linked';
+        dbBadge.className = 'badge badge-warn';
+      }
+
+      const pendingCount = state.pendingTx.length + state.pendingShifts.length + state.pendingActions.length;
+      const pBadge = document.getElementById('pendingBadge');
+      if (pendingCount > 0) {
+        pBadge.textContent = pendingCount + ' Pending Sync';
+        pBadge.classList.remove('hidden');
+      } else {
+        pBadge.classList.add('hidden');
+      }
+
+      const lastSync = localStorage.getItem(KEYS.LAST_SYNC);
+      document.getElementById('lastSyncInfo').textContent = 'Last synced: ' + (lastSync ? new Date(lastSync).toLocaleString() : 'Never');
+      document.getElementById('sheetNameInfo').textContent = state.sheetName ? ('Connected Sheet: ' + state.sheetName) : '';
+    }
+
+    function applyCloudData(data, spreadsheetName) {
+      if (spreadsheetName) {
+        state.sheetName = spreadsheetName;
+        localStorage.setItem(KEYS.SHEET_NAME, spreadsheetName);
+      }
+      if (!data) return;
+
+      if (data.users && data.users.length) {
+        if (state.currentUser && state.currentUser.role === 'Admin') {
+          state.users = data.users;
+        } else {
+          data.users.forEach(u => {
+            const idx = state.users.findIndex(x => x.username.toLowerCase() === u.username.toLowerCase());
+            if (idx > -1) state.users[idx] = u;
+            else state.users.push(u);
+          });
+        }
+      }
+      if (data.products && data.products.length) state.products = data.products;
+      if (data.settings) state.settings = { ...DEFAULT_SETTINGS, ...data.settings };
+
+      const cloudTx = data.transactions || [];
+      const cloudTxIds = new Set(cloudTx.map(t => t.id));
+      const stillPendingTx = state.pendingTx.filter(t => !cloudTxIds.has(t.id));
+      state.transactions = [...stillPendingTx, ...cloudTx];
+
+      const cloudShifts = data.shifts || [];
+      const cloudShiftIds = new Set(cloudShifts.map(s => s.id));
+      const stillPendingShifts = state.pendingShifts.filter(s => !cloudShiftIds.has(s.id));
+      state.shifts = [...stillPendingShifts, ...cloudShifts];
+
+      saveJSON(KEYS.USERS, state.users);
+      saveJSON(KEYS.PRODUCTS, state.products);
+      saveJSON(KEYS.SETTINGS, state.settings);
+      saveJSON(KEYS.TRANSACTIONS, state.transactions);
+      saveJSON(KEYS.SHIFTS, state.shifts);
+      localStorage.setItem(KEYS.LAST_SYNC, new Date().toISOString());
+      applyStationBranding();
+    }
+
+    // === LIVE GOOGLE SHEET LOGIN + OFFLINE FALLBACK ===
+    document.getElementById('loginForm').addEventListener('submit', async function (e) {
+      e.preventDefault();
+      showLoginMessage('', false);
+
+      const uname = document.getElementById('loginUser').value.trim();
+      const pass = document.getElementById('loginPass').value;
+      const btn = document.getElementById('loginSubmitBtn');
+
+      if (navigator.onLine && state.gasUrl) {
+        btn.disabled = true;
+        btn.textContent = 'Verifying with Google Sheet...';
+
+        try {
+          const json = await gasPost(state.gasUrl, {
+            action: 'login',
+            username: uname,
+            password: pass
+          });
+
+          if (json.status === 'ok' && json.user) {
+            state.currentUser = json.user;
+            applyCloudData(json.data, json.spreadsheetName);
+            completeLogin(json.user, 'Google Sheet');
+            showToast('Login verified by Google Sheet.');
+            return;
+          }
+
+          if (json.status === 'denied') {
+            showLoginMessage(json.message || 'Invalid login credentials.', true);
+            return;
+          }
+
+          throw new Error(json.message || 'Unexpected response');
+        } catch (err) {
+          console.warn('Google Sheet unreachable, trying offline cache:', err);
+          showLoginMessage('Google Sheet unreachable. Checking offline cache...', false);
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Sign In';
+        }
+      }
+
+      // Offline Fallback
+      const user = state.users.find(
+        u => u.username.toLowerCase() === uname.toLowerCase() && u.password === pass
+      );
+
+      if (!user) {
+        showLoginMessage('Invalid username or password.', true);
+        return;
+      }
+      if (user.status && user.status.toLowerCase() !== 'active') {
+        showLoginMessage('Account is inactive. Contact Admin.', true);
+        return;
+      }
+
+      completeLogin(user, 'Offline Cache');
+      showToast('Logged in using local offline cache.');
+    });
+
+    function completeLogin(user, source) {
+      state.currentUser = user;
+      state.authSource = source;
+      document.getElementById('loginForm').reset();
+      showLoginMessage('', false);
+      enterApp();
+
+      if (navigator.onLine && state.gasUrl && (state.pendingTx.length || state.pendingShifts.length || state.pendingActions.length)) {
+        syncWithDrive(true);
+      }
+    }
+
+    function enterApp() {
+      document.getElementById('loginView').classList.add('hidden');
+      document.getElementById('appView').classList.remove('hidden');
+
+      document.getElementById('userBadge').textContent = `${state.currentUser.fullName} (${state.currentUser.role})`;
+
+      const srcBadge = document.getElementById('authSourceBadge');
+      srcBadge.textContent = state.authSource === 'Google Sheet' ? '✓ Sheet Verified' : 'Offline Verified';
+      srcBadge.className = 'badge ' + (state.authSource === 'Google Sheet' ? 'badge-online' : 'badge-warn');
+
+      const isAdmin = state.currentUser.role === 'Admin';
+      document.querySelectorAll('.admin-only').forEach(el => {
+        el.classList.toggle('hidden', !isAdmin);
+      });
+
+      if (!state.selectedFuelId && state.products.length) {
+        state.selectedFuelId = state.products[0].id;
+      }
+
+      switchTab('posTab');
+      renderAll();
+      startIdleMonitor();
+    }
+
+    function logout(reasonMsg) {
+      stopIdleMonitor();
+      state.currentUser = null;
+      localStorage.removeItem(KEYS.LEGACY_SESSION);
+      sessionStorage.removeItem(KEYS.LEGACY_SESSION);
+
+      closeReceiptModal();
+      closeBtModal();
+      closeQuickUrlModal();
+      document.getElementById('saleInput').value = '';
+      document.getElementById('cashTendered').value = '';
+      document.getElementById('plateNo').value = '';
+      document.getElementById('shActualCash').value = '';
+      document.getElementById('loginForm').reset();
+
+      document.getElementById('appView').classList.add('hidden');
+      document.getElementById('loginView').classList.remove('hidden');
+      if (reasonMsg) showLoginMessage(reasonMsg, true);
+      updateNetworkUI();
+    }
+
+    // === NAVIGATION ===
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tabId));
+      document.getElementById(tabId).classList.remove('hidden');
+      if (tabId === 'historyTab') renderHistory();
+      if (tabId === 'shiftTab') renderShiftTab();
+      if (tabId === 'pricesTab') renderPricesAdmin();
+      if (tabId === 'usersTab') renderUsersAdmin();
+    }
+
+    function renderAll() {
+      applyStationBranding();
+      renderFuelCards();
+      renderQuickPresets();
+      recalcSale();
+      renderHistory();
+      renderShiftTab();
+      renderPricesAdmin();
+      renderUsersAdmin();
+      updateNetworkUI();
+      updateBtUI();
+    }
+
+    // === POS TERMINAL ===
+    function renderFuelCards() {
+      const container = document.getElementById('fuelGrid');
+      if (!state.products.length) {
+        container.innerHTML = '<p style="color:var(--muted)">No fuel products available.</p>';
+        return;
+      }
+      if (!state.products.some(p => p.id === state.selectedFuelId)) {
+        state.selectedFuelId = state.products[0].id;
+      }
+      container.innerHTML = state.products.map(p => `
+        <button type="button" class="fuel-card ${p.id === state.selectedFuelId ? 'selected' : ''}"
+                style="--fuel-color:${esc(p.color || '#0f766e')}"
+                onclick="selectFuel('${esc(p.id)}')">
+          <div class="fuel-name">${esc(p.name)}</div>
+          <div class="fuel-price">${fmtPeso(p.price)} <span class="fuel-unit">/ ${esc(p.unit || 'L')}</span></div>
+        </button>
+      `).join('');
+    }
+
+    function selectFuel(id) {
+      state.selectedFuelId = id;
+      renderFuelCards();
+      recalcSale();
+    }
+
+    function setSaleMode(mode) {
+      state.saleMode = mode;
+      document.getElementById('modeAmountBtn').classList.toggle('active', mode === 'amount');
+      document.getElementById('modeLitersBtn').classList.toggle('active', mode === 'liters');
+      document.getElementById('saleInputLabel').textContent = mode === 'amount' ? 'Enter Peso Amount (₱)' : 'Enter Liters (L)';
+      document.getElementById('saleInput').value = '';
+      renderQuickPresets();
+      recalcSale();
+    }
+
+    function renderQuickPresets() {
+      const presets = state.saleMode === 'amount'
+        ? [100, 200, 300, 500, 1000, 2000]
+        : [2, 5, 10, 15, 20, 40];
+      const suffix = state.saleMode === 'amount' ? '' : ' L';
+      const prefix = state.saleMode === 'amount' ? '₱' : '';
+      document.getElementById('quickPresets').innerHTML = presets.map(v =>
+        `<button type="button" class="quick-btn" onclick="applyPreset(${v})">${prefix}${v}${suffix}</button>`
+      ).join('');
+    }
+
+    function applyPreset(val) {
+      document.getElementById('saleInput').value = val;
+      recalcSale();
+    }
+
+    function getCurrentSaleCalc() {
+      const fuel = state.products.find(p => p.id === state.selectedFuelId);
+      const raw = parseFloat(document.getElementById('saleInput').value) || 0;
+      if (!fuel || raw <= 0) return { fuel, liters: 0, total: 0 };
+
+      let liters = 0, total = 0;
+      if (state.saleMode === 'amount') {
+        total = Math.round(raw * 100) / 100;
+        liters = total / fuel.price;
+      } else {
+        liters = raw;
+        total = Math.round(liters * fuel.price * 100) / 100;
+      }
+      return { fuel, liters, total };
+    }
+
+    function setExactCash() {
+      const { total } = getCurrentSaleCalc();
+      if (total > 0) {
+        document.getElementById('cashTendered').value = total.toFixed(2);
+        recalcSale();
+      }
+    }
+
+    function recalcSale() {
+      const { fuel, liters, total } = getCurrentSaleCalc();
+      const payment = document.getElementById('paymentMethod').value;
+      const isCash = payment === 'Cash';
+
+      document.getElementById('cashTenderGroup').classList.toggle('hidden', !isCash);
+      document.getElementById('changeBox').classList.toggle('hidden', !isCash);
+
+      document.getElementById('sumFuel').textContent = fuel ? fuel.name : '—';
+      document.getElementById('sumPrice').textContent = fuel ? fmtPeso(fuel.price) : '₱0.00';
+      document.getElementById('sumLiters').textContent = liters.toFixed(3) + ' L';
+      document.getElementById('sumTotal').textContent = fmtPeso(total);
+
+      const tendered = parseFloat(document.getElementById('cashTendered').value) || 0;
+      const change = Math.round((tendered - total) * 100) / 100;
+
+      const changeBox = document.getElementById('changeBox');
+      const sumChange = document.getElementById('sumChange');
+      if (isCash) {
+        sumChange.textContent = change < 0 ? 'Insufficient (' + fmtPeso(change) + ')' : fmtPeso(change);
+        changeBox.classList.toggle('negative', total > 0 && change < 0);
+      }
+
+      const canSubmit = fuel && total > 0 && (!isCash || tendered >= total);
+      document.getElementById('completeSaleBtn').disabled = !canSubmit;
+    }
+
+    function completeSale() {
+      const { fuel, liters, total } = getCurrentSaleCalc();
+      const payment = document.getElementById('paymentMethod').value;
+      const plateNo = document.getElementById('plateNo').value.trim().toUpperCase();
+      const tendered = payment === 'Cash' ? (parseFloat(document.getElementById('cashTendered').value) || 0) : total;
+      const change = payment === 'Cash' ? Math.round((tendered - total) * 100) / 100 : 0;
+
+      if (!fuel || total <= 0) return;
+
+      const tx = {
+        id: 'TX-' + Date.now() + '-' + Math.floor(Math.random() * 900 + 100),
+        timestamp: new Date().toISOString(),
+        cashier: state.currentUser.fullName,
+        fuelName: fuel.name,
+        pricePerLiter: fuel.price,
+        liters: Number(liters.toFixed(3)),
+        totalAmount: total,
+        cashTendered: tendered,
+        change: change,
+        paymentMethod: payment,
+        plateNo: plateNo,
+        synced: false
+      };
+
+      state.transactions.unshift(tx);
+      state.pendingTx.push(tx);
+      saveJSON(KEYS.TRANSACTIONS, state.transactions);
+      saveJSON(KEYS.PENDING_TX, state.pendingTx);
+
+      document.getElementById('saleInput').value = '';
+      document.getElementById('cashTendered').value = '';
+      document.getElementById('plateNo').value = '';
+      recalcSale();
+      updateNetworkUI();
+      renderHistory();
+
+      openReceiptModal(tx);
+
+      // Auto-print over 58mm Bluetooth thermal printer if connected and enabled
+      if (state.btAutoPrint && isBtConnected()) {
+        btSendPayload(buildSaleEscPos(tx));
+      }
+
+      if (navigator.onLine && state.gasUrl) {
+        syncWithDrive(true);
+      } else {
+        showToast('Sale saved offline. Will sync when online.');
+      }
+    }
+
+    // === RECEIPT MODAL ===
+    function openReceiptModal(tx) {
+      state.currentModalDoc = { type: 'sale', data: tx };
+      const dt = new Date(tx.timestamp).toLocaleString('en-PH');
+      const st = state.settings;
+      document.getElementById('receiptArea').innerHTML = `
+        <div class="rcpt-center">
+          <strong style="font-size:1.05rem;">${esc(st.stationName)}</strong><br/>
+          ${st.stationAddress ? esc(st.stationAddress) + '<br/>' : ''}
+          Official Pump Receipt
+        </div>
+        <div class="rcpt-line"></div>
+        <div class="rcpt-row"><span>Receipt #:</span><span>${esc(tx.id)}</span></div>
+        <div class="rcpt-row"><span>Date:</span><span>${esc(dt)}</span></div>
+        <div class="rcpt-row"><span>Cashier:</span><span>${esc(tx.cashier)}</span></div>
+        ${tx.plateNo ? `<div class="rcpt-row"><span>Plate No:</span><span>${esc(tx.plateNo)}</span></div>` : ''}
+        <div class="rcpt-line"></div>
+        <div class="rcpt-row"><strong>${esc(tx.fuelName)}</strong><strong>${fmtPeso(tx.totalAmount)}</strong></div>
+        <div class="rcpt-row"><span>${Number(tx.liters).toFixed(3)} L x ${fmtPeso(tx.pricePerLiter)}</span><span></span></div>
+        <div class="rcpt-line"></div>
+        <div class="rcpt-row"><strong>TOTAL DUE:</strong><strong>${fmtPeso(tx.totalAmount)}</strong></div>
+        <div class="rcpt-row"><span>Payment (${esc(tx.paymentMethod)}):</span><span>${fmtPeso(tx.cashTendered)}</span></div>
+        <div class="rcpt-row"><span>Change:</span><span>${fmtPeso(tx.change)}</span></div>
+        <div class="rcpt-line"></div>
+        <div class="rcpt-center" style="font-size:0.78rem; margin-top:6px;">
+          ${esc(st.receiptFooter)}
+        </div>
+      `;
+      updateBtUI();
+      document.getElementById('receiptModal').classList.remove('hidden');
+    }
+
+    function openShiftPrintModal(sh) {
+      state.currentModalDoc = { type: 'shift', data: sh };
+      const st = state.settings;
+      document.getElementById('receiptArea').innerHTML = `
+        <div class="rcpt-center">
+          <strong style="font-size:1.02rem;">${esc(st.stationName)}</strong><br/>
+          ${st.stationAddress ? esc(st.stationAddress) + '<br/>' : ''}
+          <strong>SHIFT CLOSING REPORT (Z-READ)</strong>
+        </div>
+        <div class="rcpt-line"></div>
+        <div class="rcpt-row"><span>Report ID:</span><span>${esc(sh.id)}</span></div>
+        <div class="rcpt-row"><span>Date:</span><span>${esc(sh.shiftDate)}</span></div>
+        <div class="rcpt-row"><span>Shift:</span><span>${esc(sh.shiftLabel)}</span></div>
+        <div class="rcpt-row"><span>Cashier:</span><span>${esc(sh.cashier)}</span></div>
+        <div class="rcpt-line"></div>
+        <strong>SALES SUMMARY</strong>
+        <div class="rcpt-row"><span>Cash Sales:</span><span>${fmtPeso(sh.posCashSales)}</span></div>
+        <div class="rcpt-row"><span>Non-Cash Sales:</span><span>${fmtPeso(sh.posNonCashSales)}</span></div>
+        <div class="rcpt-row"><strong>Total POS Sales:</strong><strong>${fmtPeso(sh.posTotalSales)}</strong></div>
+        <div class="rcpt-line"></div>
+        <strong>CASH RECONCILIATION</strong>
+        <div class="rcpt-row"><span>Actual Cash:</span><span>${fmtPeso(sh.actualCash)}</span></div>
+        <div class="rcpt-row"><strong>Cash Over/Short:</strong><strong>${fmtPeso(sh.cashVariance)}</strong></div>
+        <div class="rcpt-line"></div>
+        <strong>PUMP METER VS POS</strong>
+        <div style="font-size:0.78rem; margin:4px 0;">${esc(sh.meterSummary || 'No meter entries')}</div>
+        <div class="rcpt-row"><span>Meter Liters:</span><span>${Number(sh.meterLiters).toFixed(3)} L</span></div>
+        <div class="rcpt-row"><span>POS Liters:</span><span>${Number(sh.posLiters).toFixed(3)} L</span></div>
+        <div class="rcpt-row"><strong>Variance (L):</strong><strong>${Number(sh.litersVariance).toFixed(3)} L</strong></div>
+        ${sh.notes ? `<div class="rcpt-line"></div><div><strong>Notes:</strong> ${esc(sh.notes)}</div>` : ''}
+        <div class="rcpt-line"></div>
+        <div style="margin-top:18px;">
+          Cashier Sign: _________________<br/><br/>
+          Checked By:   _________________
+        </div>
+      `;
+      updateBtUI();
+      document.getElementById('receiptModal').classList.remove('hidden');
+    }
+
+    function closeReceiptModal() {
+      state.currentModalDoc = null;
+      document.getElementById('receiptModal').classList.add('hidden');
+    }
+
+    // === SALES HISTORY ===
+    function renderHistory() {
+      const dateFilter = document.getElementById('historyDateFilter').value;
+      const q = document.getElementById('historySearch').value.trim().toLowerCase();
+      const todayStr = todayISO();
+
+      let todaySales = 0, todayLiters = 0, todayCount = 0;
+      state.transactions.forEach(tx => {
+        if (toLocalISODate(tx.timestamp) === todayStr) {
+          todaySales += Number(tx.totalAmount || 0);
+          todayLiters += Number(tx.liters || 0);
+          todayCount++;
+        }
+      });
+
+      document.getElementById('statSales').textContent = fmtPeso(todaySales);
+      document.getElementById('statLiters').textContent = todayLiters.toFixed(2) + ' L';
+      document.getElementById('statCount').textContent = todayCount;
+      document.getElementById('statPending').textContent = state.pendingTx.length + state.pendingShifts.length;
+
+      const filtered = state.transactions.filter(tx => {
+        if (dateFilter && toLocalISODate(tx.timestamp) !== dateFilter) return false;
+        if (q) {
+          const hay = `${tx.id} ${tx.cashier} ${tx.fuelName} ${tx.plateNo} ${tx.paymentMethod}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      const tbody = document.getElementById('historyBody');
+      if (!filtered.length) {
+        tbody.innerHTML = '<tr><td colspan="10" style="text-align:center; color:var(--muted); padding:20px;">No transactions found.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(tx => `
+        <tr>
+          <td>${new Date(tx.timestamp).toLocaleString('en-PH')}</td>
+          <td><code>${esc(tx.id)}</code></td>
+          <td>${esc(tx.cashier)}</td>
+          <td>${esc(tx.fuelName)}</td>
+          <td>${Number(tx.liters).toFixed(3)} L</td>
+          <td><strong>${fmtPeso(tx.totalAmount)}</strong></td>
+          <td>${esc(tx.paymentMethod)}</td>
+          <td>${esc(tx.plateNo || '—')}</td>
+          <td><span class="status-pill ${tx.synced ? 'pill-synced' : 'pill-pending'}">${tx.synced ? 'Synced' : 'Pending'}</span></td>
+          <td><button class="btn btn-outline btn-sm" onclick="reprintTx('${esc(tx.id)}')">Receipt</button></td>
+        </tr>
+      `).join('');
+    }
+
+    function reprintTx(id) {
+      const tx = state.transactions.find(t => t.id === id);
+      if (tx) openReceiptModal(tx);
+    }
+
+    function exportCSV() {
+      const headers = ['TxID','Timestamp','Cashier','Fuel','PricePerLiter','Liters','TotalAmount','CashTendered','Change','PaymentMethod','PlateNo'];
+      const rows = state.transactions.map(t => [
+        t.id, t.timestamp, t.cashier, t.fuelName, t.pricePerLiter, t.liters,
+        t.totalAmount, t.cashTendered, t.change, t.paymentMethod, t.plateNo || ''
+      ].map(v => `"${String(v).replace(/"/g, '""')}"`).join(','));
+      const blob = new Blob([[headers.join(','), ...rows].join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `EcoOil_Sales_${todayISO()}.csv`;
+      a.click();
+    }
+
+    // === SHIFT CLOSING & PUMP METER READINGS ===
+    function renderShiftTab() {
+      if (!state.currentUser) return;
+
+      const sel = document.getElementById('shiftCashierSelect');
+      const prevVal = sel.value;
+      if (state.currentUser.role === 'Admin') {
+        const names = [...new Set(state.users.map(u => u.fullName))];
+        sel.innerHTML = `<option value="ALL">All Cashiers (Station Total)</option>` +
+          names.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join('');
+        sel.disabled = false;
+        if (prevVal && [...sel.options].some(o => o.value === prevVal)) sel.value = prevVal;
+      } else {
+        sel.innerHTML = `<option value="${esc(state.currentUser.fullName)}">${esc(state.currentUser.fullName)}</option>`;
+        sel.disabled = true;
+      }
+
+      const tbody = document.getElementById('meterInputsBody');
+      const existingVals = {};
+      state.products.forEach(p => {
+        const oEl = document.getElementById('mOpen_' + p.id);
+        const cEl = document.getElementById('mClose_' + p.id);
+        if (oEl || cEl) existingVals[p.id] = { open: oEl ? oEl.value : '', close: cEl ? cEl.value : '' };
+      });
+
+      tbody.innerHTML = state.products.map(p => {
+        const saved = existingVals[p.id] || { open: '', close: '' };
+        return `
+          <tr>
+            <td><strong>${esc(p.name)}</strong></td>
+            <td><input type="number" id="mOpen_${esc(p.id)}" step="0.001" min="0" placeholder="0.000" value="${esc(saved.open)}" oninput="recalcShift()" style="min-width:110px;" /></td>
+            <td><input type="number" id="mClose_${esc(p.id)}" step="0.001" min="0" placeholder="0.000" value="${esc(saved.close)}" oninput="recalcShift()" style="min-width:110px;" /></td>
+            <td><strong id="mDiff_${esc(p.id)}">0.000 L</strong></td>
+          </tr>
+        `;
+      }).join('');
+
+      recalcShift();
+      renderShiftsHistory();
+    }
+
+    function getShiftCalculation() {
+      const shiftDate = document.getElementById('shiftDate').value || todayISO();
+      const cashierScope = document.getElementById('shiftCashierSelect').value || state.currentUser.fullName;
+
+      let txCount = 0, posCash = 0, posNonCash = 0, posLiters = 0;
+      state.transactions.forEach(tx => {
+        if (toLocalISODate(tx.timestamp) !== shiftDate) return;
+        if (cashierScope !== 'ALL' && tx.cashier !== cashierScope) return;
+        txCount++;
+        const amt = Number(tx.totalAmount || 0);
+        if (tx.paymentMethod === 'Cash') posCash += amt;
+        else posNonCash += amt;
+        posLiters += Number(tx.liters || 0);
+      });
+
+      let meterLiters = 0;
+      const meterParts = [];
+      state.products.forEach(p => {
+        const o = parseFloat(document.getElementById('mOpen_' + p.id)?.value) || 0;
+        const c = parseFloat(document.getElementById('mClose_' + p.id)?.value) || 0;
+        const diff = c > o ? (c - o) : 0;
+        meterLiters += diff;
+        const diffEl = document.getElementById('mDiff_' + p.id);
+        if (diffEl) diffEl.textContent = diff.toFixed(3) + ' L';
+        if (o > 0 || c > 0) {
+          meterParts.push(`${p.name}: ${o.toFixed(2)}->${c.toFixed(2)} (${diff.toFixed(3)}L)`);
+        }
+      });
+
+      const posTotal = Math.round((posCash + posNonCash) * 100) / 100;
+      const actualCash = parseFloat(document.getElementById('shActualCash').value) || 0;
+      const cashVariance = Math.round((actualCash - posCash) * 100) / 100;
+      const litersVariance = Number((posLiters - meterLiters).toFixed(3));
+
+      return {
+        shiftDate,
+        cashierScope: cashierScope === 'ALL' ? 'All Cashiers' : cashierScope,
+        txCount,
+        posCash: Math.round(posCash * 100) / 100,
+        posNonCash: Math.round(posNonCash * 100) / 100,
+        posTotal,
+        posLiters: Number(posLiters.toFixed(3)),
+        meterLiters: Number(meterLiters.toFixed(3)),
+        litersVariance,
+        meterSummary: meterParts.join(' | '),
+        actualCash,
+        cashVariance
+      };
+    }
+
+    function recalcShift() {
+      const c = getShiftCalculation();
+      document.getElementById('shTxCount').textContent = c.txCount;
+      document.getElementById('shCashSales').textContent = fmtPeso(c.posCash);
+      document.getElementById('shNonCashSales').textContent = fmtPeso(c.posNonCash);
+      document.getElementById('shTotalSales').textContent = fmtPeso(c.posTotal);
+      document.getElementById('shPosLiters').textContent = c.posLiters.toFixed(3) + ' L';
+      document.getElementById('shMeterLiters').textContent = c.meterLiters.toFixed(3) + ' L';
+      document.getElementById('shLitersVar').textContent = (c.litersVariance > 0 ? '+' : '') + c.litersVariance.toFixed(3) + ' L';
+
+      const varBox = document.getElementById('shCashVarBox');
+      const varTxt = document.getElementById('shCashVar');
+      const hasCashInput = document.getElementById('shActualCash').value !== '';
+      varTxt.textContent = hasCashInput ? fmtPeso(c.cashVariance) : 'Enter cash count';
+      varBox.classList.toggle('negative', hasCashInput && c.cashVariance < 0);
+    }
+
+    function submitShiftReport() {
+      const actualRaw = document.getElementById('shActualCash').value;
+      if (actualRaw === '') {
+        showToast('Please enter Actual Cash Counted before closing shift.');
+        return;
+      }
+
+      const c = getShiftCalculation();
+      const shiftObj = {
+        id: 'SH-' + Date.now(),
+        shiftDate: c.shiftDate,
+        cashier: c.cashierScope,
+        shiftLabel: document.getElementById('shiftLabel').value,
+        meterSummary: c.meterSummary || 'Not entered',
+        meterLiters: c.meterLiters,
+        posLiters: c.posLiters,
+        litersVariance: c.litersVariance,
+        posCashSales: c.posCash,
+        posNonCashSales: c.posNonCash,
+        posTotalSales: c.posTotal,
+        actualCash: c.actualCash,
+        cashVariance: c.cashVariance,
+        notes: document.getElementById('shiftNotes').value.trim(),
+        synced: false
+      };
+
+      state.shifts.unshift(shiftObj);
+      state.pendingShifts.push(shiftObj);
+      saveJSON(KEYS.SHIFTS, state.shifts);
+      saveJSON(KEYS.PENDING_SHIFTS, state.pendingShifts);
+
+      document.getElementById('shActualCash').value = '';
+      document.getElementById('shiftNotes').value = '';
+      state.products.forEach(p => {
+        const o = document.getElementById('mOpen_' + p.id);
+        const cl = document.getElementById('mClose_' + p.id);
+        if (o) o.value = '';
+        if (cl) cl.value = '';
+      });
+
+      recalcShift();
+      renderShiftsHistory();
+      updateNetworkUI();
+      openShiftPrintModal(shiftObj);
+
+      if (navigator.onLine && state.gasUrl) {
+        syncWithDrive(true);
+      } else {
+        showToast('Shift report saved offline. Will sync when online.');
+      }
+    }
+
+    function renderShiftsHistory() {
+      const tbody = document.getElementById('shiftsHistoryBody');
+      if (!state.shifts.length) {
+        tbody.innerHTML = '<tr><td colspan="9" style="text-align:center; color:var(--muted); padding:20px;">No shift reports submitted yet.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = state.shifts.map(sh => `
+        <tr>
+          <td>${esc(sh.shiftDate)}</td>
+          <td>${esc(sh.shiftLabel)}</td>
+          <td>${esc(sh.cashier)}</td>
+          <td><strong>${fmtPeso(sh.posTotalSales)}</strong></td>
+          <td>${fmtPeso(sh.actualCash)}</td>
+          <td style="font-weight:700; color:${sh.cashVariance < 0 ? 'var(--danger)' : 'var(--success)'};">${fmtPeso(sh.cashVariance)}</td>
+          <td>${Number(sh.litersVariance).toFixed(3)} L</td>
+          <td><span class="status-pill ${sh.synced ? 'pill-synced' : 'pill-pending'}">${sh.synced ? 'Synced' : 'Pending'}</span></td>
+          <td><button class="btn btn-outline btn-sm" onclick="reprintShift('${esc(sh.id)}')">Print</button></td>
+        </tr>
+      `).join('');
+    }
+
+    function reprintShift(id) {
+      const sh = state.shifts.find(s => s.id === id);
+      if (sh) openShiftPrintModal(sh);
+    }
+
+    // === ADMIN: FUEL PRICES ===
+    function renderPricesAdmin() {
+      const container = document.getElementById('priceList');
+      container.innerHTML = state.products.map(p => `
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; padding:12px 0; border-bottom:1px solid var(--border);">
+          <div>
+            <span style="display:inline-block; width:10px; height:10px; border-radius:50%; background:${esc(p.color)}; margin-right:6px;"></span>
+            <strong>${esc(p.name)}</strong>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <input type="number" id="price_${esc(p.id)}" step="0.01" min="0.01" value="${Number(p.price).toFixed(2)}" style="width:110px;" />
+            <button class="btn btn-primary btn-sm" onclick="updateFuelPrice('${esc(p.id)}')">Update</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function updateFuelPrice(id) {
+      const input = document.getElementById('price_' + id);
+      const newPrice = parseFloat(input.value);
+      if (isNaN(newPrice) || newPrice <= 0) {
+        showToast('Enter a valid price.');
+        return;
+      }
+
+      const prod = state.products.find(p => p.id === id);
+      if (!prod) return;
+      prod.price = Math.round(newPrice * 100) / 100;
+
+      saveJSON(KEYS.PRODUCTS, state.products);
+      queueAdminAction('UPDATE_PRICE', { id: prod.id, price: prod.price });
+      renderFuelCards();
+      recalcSale();
+      showToast(`${prod.name} updated to ${fmtPeso(prod.price)}`);
+    }
+
+    document.getElementById('addProductForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      const name = document.getElementById('newProdName').value.trim();
+      const price = parseFloat(document.getElementById('newProdPrice').value);
+      const color = document.getElementById('newProdColor').value;
+      if (!name || isNaN(price) || price <= 0) return;
+
+      const prod = {
+        id: 'FUEL-' + Date.now(),
+        name: name,
+        price: Math.round(price * 100) / 100,
+        unit: 'L',
+        color: color
+      };
+
+      state.products.push(prod);
+      saveJSON(KEYS.PRODUCTS, state.products);
+      queueAdminAction('ADD_PRODUCT', prod);
+      this.reset();
+      renderPricesAdmin();
+      renderFuelCards();
+      renderShiftTab();
+      showToast(`Added ${prod.name}.`);
+    });
+
+    // === ADMIN: USERS & CASHIERS ===
+    function renderUsersAdmin() {
+      const tbody = document.getElementById('usersBody');
+      tbody.innerHTML = state.users.map(u => `
+        <tr>
+          <td><strong>${esc(u.username)}</strong></td>
+          <td>${esc(u.fullName)}</td>
+          <td>${esc(u.role)}</td>
+          <td><span class="status-pill ${u.status === 'Active' ? 'pill-synced' : 'pill-inactive'}">${esc(u.status || 'Active')}</span></td>
+          <td style="font-size:0.8rem; color:var(--muted);">${u.lastLogin ? new Date(u.lastLogin).toLocaleString('en-PH') : '—'}</td>
+          <td style="display:flex; gap:6px;">
+            <button class="btn btn-outline btn-sm" onclick="editUser('${esc(u.username)}')">Edit / Password</button>
+            ${state.currentUser && u.username !== state.currentUser.username
+              ? `<button class="btn btn-danger btn-sm" onclick="deleteUser('${esc(u.username)}')">Delete</button>`
+              : ''}
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function editUser(username) {
+      const u = state.users.find(x => x.username === username);
+      if (!u) return;
+      document.getElementById('userFormTitle').textContent = 'Edit Account: ' + u.username;
+      document.getElementById('editModeUsername').value = u.username;
+      document.getElementById('uUsername').value = u.username;
+      document.getElementById('uUsername').disabled = true;
+      document.getElementById('uFullName').value = u.fullName;
+      document.getElementById('uPassword').value = u.password;
+      document.getElementById('uRole').value = u.role;
+      document.getElementById('uStatus').value = u.status || 'Active';
+      document.getElementById('cancelEditUserBtn').classList.remove('hidden');
+    }
+
+    function resetUserForm() {
+      document.getElementById('userFormTitle').textContent = 'Add New Cashier / User';
+      document.getElementById('editModeUsername').value = '';
+      document.getElementById('uUsername').disabled = false;
+      document.getElementById('userForm').reset();
+      document.getElementById('cancelEditUserBtn').classList.add('hidden');
+    }
+
+    document.getElementById('userForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      const editKey = document.getElementById('editModeUsername').value;
+      const username = (editKey || document.getElementById('uUsername').value).trim();
+      const fullName = document.getElementById('uFullName').value.trim();
+      const password = document.getElementById('uPassword').value;
+      const role = document.getElementById('uRole').value;
+      const status = document.getElementById('uStatus').value;
+
+      if (!username || !fullName || !password) return;
+
+      const idx = state.users.findIndex(u => u.username.toLowerCase() === username.toLowerCase());
+      const existingLogin = idx > -1 ? (state.users[idx].lastLogin || '') : '';
+      const userObj = { username, password, role, fullName, status, lastLogin: existingLogin };
+
+      if (editKey && idx > -1) {
+        state.users[idx] = userObj;
+      } else if (idx > -1) {
+        showToast('Username already exists. Click Edit to modify it.');
+        return;
+      } else {
+        state.users.push(userObj);
+      }
+
+      const isSelfEdit = state.currentUser && state.currentUser.username.toLowerCase() === username.toLowerCase();
+
+      saveJSON(KEYS.USERS, state.users);
+      queueAdminAction('SAVE_USER', userObj, isSelfEdit ? userObj : null);
+      resetUserForm();
+      renderUsersAdmin();
+      showToast(`Account "${username}" saved.`);
+    });
+
+    function deleteUser(username) {
+      if (!confirm(`Delete account "${username}"?`)) return;
+      state.users = state.users.filter(u => u.username !== username);
+      saveJSON(KEYS.USERS, state.users);
+      queueAdminAction('DELETE_USER', { username });
+      renderUsersAdmin();
+      showToast(`Deleted "${username}".`);
+    }
+
+    // === ADMIN: STATION & SECURITY SETTINGS ===
+    document.getElementById('stationSettingsForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      const idleMins = Math.max(0, Math.min(120, parseInt(document.getElementById('setIdleTimeout').value, 10) || 0));
+      const updated = {
+        stationName: document.getElementById('setStationName').value.trim() || DEFAULT_SETTINGS.stationName,
+        stationAddress: document.getElementById('setStationAddress').value.trim(),
+        receiptFooter: document.getElementById('setReceiptFooter').value.trim(),
+        idleTimeoutMinutes: idleMins
+      };
+      state.settings = updated;
+      saveJSON(KEYS.SETTINGS, updated);
+      applyStationBranding();
+      resetIdleTimer();
+      queueAdminAction('SAVE_SETTINGS', updated);
+      showToast(idleMins > 0 ? `Saved. Idle auto-logout set to ${idleMins} min.` : 'Saved. Idle auto-logout disabled.');
+    });
+
+    function queueAdminAction(type, data, selfUpdatedUser = null) {
+      state.pendingActions.push({ id: 'ACT-' + Date.now(), type, data });
+      saveJSON(KEYS.PENDING_ACTIONS, state.pendingActions);
+      updateNetworkUI();
+      if (navigator.onLine && state.gasUrl) {
+        syncWithDrive(true, selfUpdatedUser);
+      } else if (selfUpdatedUser) {
+        state.currentUser = selfUpdatedUser;
+      }
+    }
+
+    // === GOOGLE DRIVE SYNC ENGINE (AUTHENTICATED) ===
+    function saveDriveUrl() {
+      const url = document.getElementById('gasUrlInput').value.trim();
+      if (!url || !url.endsWith('/exec')) {
+        showToast('URL must end with /exec (Web App deployment URL).');
+        return;
+      }
+      state.gasUrl = url;
+      localStorage.setItem(KEYS.GAS_URL, url);
+      syncWithDrive(false);
+    }
+
+    async function testDriveConnection() {
+      const url = document.getElementById('gasUrlInput').value.trim();
+      if (!url) { showToast('Paste a Web App URL first.'); return; }
+      try {
+        const res = await fetch(url, { method: 'GET', redirect: 'follow' });
+        const json = await res.json();
+        if (json.status === 'online' || json.status === 'ok') {
+          showToast('API Online & Secured (Public browser access blocked).');
+        } else {
+          showToast('Script error: ' + (json.message || 'Unknown error'));
+        }
+      } catch {
+        showToast('Connection failed. Verify Access = Anyone and URL ends in /exec.');
+      }
+    }
+
+    function clearDriveUrl() {
+      localStorage.removeItem(KEYS.GAS_URL);
+      state.gasUrl = state.isHardcodedUrl ? HARDCODED_GAS_URL.trim() : '';
+      document.getElementById('gasUrlInput').value = state.gasUrl;
+      updateNetworkUI();
+      showToast(state.isHardcodedUrl ? 'Reverted to hardcoded URL.' : 'Disconnected. Running offline only.');
+    }
+
+    function openQuickUrlModal() {
+      document.getElementById('quickGasUrl').value = state.gasUrl;
+      document.getElementById('quickUrlModal').classList.remove('hidden');
+    }
+    function closeQuickUrlModal() {
+      document.getElementById('quickUrlModal').classList.add('hidden');
+    }
+    function saveQuickUrl() {
+      const url = document.getElementById('quickGasUrl').value.trim();
+      if (!url || !url.endsWith('/exec')) {
+        showToast('Web App URL must end in /exec.');
+        return;
+      }
+      state.gasUrl = url;
+      localStorage.setItem(KEYS.GAS_URL, url);
+      document.getElementById('gasUrlInput').value = url;
+      closeQuickUrlModal();
+      updateNetworkUI();
+      showToast('Drive URL saved. Sign in to connect.');
+    }
+
+    async function syncWithDrive(silent = false, selfUpdatedUser = null) {
+      if (state.isSyncing || !state.currentUser) return;
+      if (!state.gasUrl) {
+        if (!silent) showToast('No Google Drive URL configured.');
+        return;
+      }
+      if (!navigator.onLine) {
+        if (!silent) showToast('Currently offline. Data stays queued locally.');
+        return;
+      }
+
+      state.isSyncing = true;
+      const syncBtn = document.getElementById('syncBtn');
+      if (syncBtn) { syncBtn.disabled = true; syncBtn.textContent = '↻ Syncing...'; }
+
+      try {
+        const txToPush = [...state.pendingTx];
+        const shiftsToPush = [...state.pendingShifts];
+        const actionsToPush = [...state.pendingActions];
+
+        const json = await gasPost(state.gasUrl, {
+          action: 'sync',
+          auth: {
+            username: state.currentUser.username,
+            password: state.currentUser.password
+          },
+          pendingTransactions: txToPush,
+          pendingShifts: shiftsToPush,
+          pendingActions: actionsToPush
+        });
+
+        if (json.status === 'unauthorized') {
+          logout('Session invalidated: ' + (json.message || 'Please sign in again.'));
+          return;
+        }
+        if (json.status !== 'ok') throw new Error(json.message || 'Sync error');
+
+        if (selfUpdatedUser) {
+          state.currentUser = selfUpdatedUser;
+        }
+
+        const pushedTxIds = new Set(txToPush.map(t => t.id));
+        state.pendingTx = state.pendingTx.filter(t => !pushedTxIds.has(t.id));
+
+        const pushedShiftIds = new Set(shiftsToPush.map(s => s.id));
+        state.pendingShifts = state.pendingShifts.filter(s => !pushedShiftIds.has(s.id));
+
+        const pushedActIds = new Set(actionsToPush.map(a => a.id));
+        state.pendingActions = state.pendingActions.filter(a => !pushedActIds.has(a.id));
+
+        saveJSON(KEYS.PENDING_TX, state.pendingTx);
+        saveJSON(KEYS.PENDING_SHIFTS, state.pendingShifts);
+        saveJSON(KEYS.PENDING_ACTIONS, state.pendingActions);
+
+        applyCloudData(json.data, json.spreadsheetName);
+
+        if (state.currentUser) {
+          renderAll();
+          resetIdleTimer();
+        }
+        updateNetworkUI();
+
+        if (!silent) showToast('Synced securely with Google Drive.');
+      } catch (err) {
+        console.error(err);
+        if (!silent) showToast('Sync failed: ' + err.message);
+      } finally {
+        state.isSyncing = false;
+        if (syncBtn) { syncBtn.disabled = false; syncBtn.textContent = '↻ Sync Drive'; }
+      }
+    }
+
+    // === PWA SERVICE WORKER & INSTALL PROMPT ===
+    let deferredInstallPrompt = null;
+
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js')
+          .then(reg => {
+            reg.addEventListener('updatefound', () => {
+              const worker = reg.installing;
+              if (!worker) return;
+              worker.addEventListener('statechange', () => {
+                if (worker.state === 'installed' && navigator.serviceWorker.controller) {
+                  showToast('New POS update cached. Reopen or refresh to apply.');
+                }
+              });
+            });
+          })
+          .catch(err => console.warn('Service worker registration failed:', err));
+      });
+    }
+
+    window.addEventListener('beforeinstallprompt', e => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      const btn = document.getElementById('installPwaBtn');
+      if (btn) btn.classList.remove('hidden');
+    });
+
+    async function installPWA() {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      const { outcome } = await deferredInstallPrompt.userChoice;
+      if (outcome === 'accepted') {
+        showToast('Eco Oil POS installed!');
+      }
+      deferredInstallPrompt = null;
+      const btn = document.getElementById('installPwaBtn');
+      if (btn) btn.classList.add('hidden');
+    }
+
+    window.addEventListener('appinstalled', () => {
+      deferredInstallPrompt = null;
+      const btn = document.getElementById('installPwaBtn');
+      if (btn) btn.classList.add('hidden');
+    });
+
+    init();
+  </script>
+</body>
+</html>

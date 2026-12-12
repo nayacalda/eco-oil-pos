@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <title>Eco Oil Fuel Station POS</title>
   <meta name="theme-color" content="#0f766e" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -23,70 +23,90 @@
       --primary-hover: #115e59;
       --danger: #dc2626;
       --success: #16a34a;
-      --radius: 10px;
+      --radius: 12px;
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
-    body { background: var(--bg); color: var(--text); min-height: 100vh; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, Roboto, Segoe UI, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overscroll-behavior-y: contain; /* Prevents accidental Android pull-to-refresh logout */
+      touch-action: manipulation;
+    }
 
     .hidden { display: none !important; }
+
     .btn {
       display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-      padding: 10px 16px; border: none; border-radius: 8px; font-weight: 600;
-      cursor: pointer; font-size: 0.92rem; transition: 0.15s;
+      min-height: 44px; padding: 10px 16px; border: none; border-radius: 10px; font-weight: 700;
+      cursor: pointer; font-size: 0.94rem; transition: transform 0.08s, background 0.15s;
+      user-select: none;
     }
-    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn:active:not(:disabled) { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
     .btn-primary { background: var(--primary); color: #fff; }
     .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
-    .btn-outline { background: #fff; color: var(--text); border: 1px solid var(--border); }
+    .btn-outline { background: #fff; color: var(--text); border: 1.5px solid var(--border); }
     .btn-outline:hover { background: #f8fafc; }
     .btn-danger { background: var(--danger); color: #fff; }
     .btn-danger:hover { background: #b91c1c; }
     .btn-bt { background: #1d4ed8; color: #fff; }
     .btn-bt:hover:not(:disabled) { background: #1e40af; }
-    .btn-sm { padding: 6px 10px; font-size: 0.82rem; }
+    .btn-sm { min-height: 36px; padding: 6px 11px; font-size: 0.82rem; border-radius: 8px; }
 
     input, select, textarea {
-      width: 100%; padding: 10px 12px; border: 1px solid var(--border);
-      border-radius: 8px; font-size: 0.95rem; background: #fff; color: var(--text);
+      width: 100%; min-height: 46px; padding: 10px 12px; border: 1.5px solid var(--border);
+      border-radius: 10px; font-size: 16px; /* Prevents mobile auto-zoom */
+      background: #fff; color: var(--text);
     }
-    input[type="checkbox"] { width: auto; accent-color: var(--primary); cursor: pointer; }
-    input:focus, select:focus, textarea:focus { outline: 2px solid #99f6e4; border-color: var(--primary); }
-    label { display: block; font-size: 0.82rem; font-weight: 600; color: var(--muted); margin-bottom: 5px; }
+    input[type="checkbox"] { width: 22px; height: 22px; min-height: auto; accent-color: var(--primary); cursor: pointer; }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px #ccfbf1; }
+    label { display: block; font-size: 0.8rem; font-weight: 700; color: var(--muted); margin-bottom: 5px; text-transform: uppercase; letter-spacing: 0.02em; }
 
     /* Login View */
     #loginView {
-      min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px;
+      min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 18px;
       background: linear-gradient(135deg, #0f172a 0%, #134e4a 100%);
     }
     .login-card {
-      background: #fff; width: 100%; max-width: 410px; padding: 28px;
-      border-radius: 14px; box-shadow: 0 20px 40px rgba(0,0,0,0.25);
+      background: #fff; width: 100%; max-width: 410px; padding: 26px;
+      border-radius: 16px; box-shadow: 0 20px 40px rgba(0,0,0,0.28);
     }
     .login-header { text-align: center; margin-bottom: 20px; }
     .login-header h1 { font-size: 1.4rem; color: var(--primary); }
-    .login-header p { font-size: 0.84rem; color: var(--muted); margin-top: 4px; }
+    .login-header p { font-size: 0.83rem; color: var(--muted); margin-top: 4px; }
     .form-group { margin-bottom: 14px; }
     .login-status-bar {
       display: flex; justify-content: space-between; align-items: center; gap: 8px;
       margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border);
     }
     .auth-msg {
-      margin-top: 10px; padding: 9px 12px; border-radius: 8px; font-size: 0.83rem; font-weight: 600;
+      margin-top: 10px; padding: 10px 12px; border-radius: 10px; font-size: 0.84rem; font-weight: 600;
     }
     .auth-err { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
     .auth-info { background: #f0fdfa; color: #0f766e; border: 1px solid #99f6e4; }
 
     /* Top Bar */
     header {
-      background: #0f172a; color: #fff; padding: 12px 20px;
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+      position: sticky; top: 0; z-index: 200;
+      background: #0f172a; color: #fff; padding: 10px 14px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.18);
     }
-    .brand { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .brand h2 { font-size: 1.12rem; }
+    .brand { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .brand h2 { font-size: 1.02rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 210px; }
     .badge {
-      display: inline-flex; align-items: center; gap: 5px;
-      padding: 4px 10px; border-radius: 999px; font-size: 0.75rem; font-weight: 600;
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 5px 10px; border-radius: 999px; font-size: 0.74rem; font-weight: 700; white-space: nowrap;
     }
     .badge-online { background: #14532d; color: #86efac; }
     .badge-offline { background: #7f1d1d; color: #fca5a5; }
@@ -94,109 +114,194 @@
     .badge-role { background: #1e293b; color: #cbd5e1; border: 1px solid #334155; }
     .badge-bt-on { background: #1e3a8a; color: #93c5fd; border: 1px solid #2563eb; cursor: pointer; }
     .badge-bt-off { background: #1e293b; color: #cbd5e1; border: 1px solid #475569; cursor: pointer; }
-    .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .header-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 
-    /* Navigation Tabs */
+    /* Desktop Top Navigation / Android Bottom Navigation */
     nav {
       background: #fff; border-bottom: 1px solid var(--border);
-      padding: 0 20px; display: flex; gap: 4px; overflow-x: auto;
+      padding: 0 16px; display: flex; gap: 4px; overflow-x: auto;
+      scrollbar-width: none;
     }
+    nav::-webkit-scrollbar { display: none; }
     .nav-btn {
-      padding: 13px 16px; border: none; background: none; font-weight: 600; font-size: 0.9rem;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 13px 16px; border: none; background: none; font-weight: 700; font-size: 0.88rem;
       color: var(--muted); cursor: pointer; border-bottom: 3px solid transparent; white-space: nowrap;
     }
+    .nav-btn .nav-ico { font-size: 1.05rem; line-height: 1; }
     .nav-btn.active { color: var(--primary); border-bottom-color: var(--primary); }
 
     /* Main Layout */
-    main { max-width: 1200px; margin: 20px auto; padding: 0 16px 40px; }
+    main { max-width: 1200px; margin: 16px auto; padding: 0 14px 40px; }
     .card {
       background: var(--surface); border: 1px solid var(--border);
-      border-radius: var(--radius); padding: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.04);
-      margin-bottom: 18px;
+      border-radius: var(--radius); padding: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+      margin-bottom: 14px;
     }
-    .card h3 { font-size: 1.05rem; margin-bottom: 14px; }
+    .card h3 { font-size: 0.98rem; margin-bottom: 12px; color: var(--text); }
 
-    .pos-grid { display: grid; grid-template-columns: 1.35fr 1fr; gap: 20px; }
-    @media (max-width: 860px) { .pos-grid { grid-template-columns: 1fr; } }
+    /* POS Terminal Grid */
+    .pos-grid { display: grid; grid-template-columns: 1.1fr 1fr; gap: 16px; align-items: start; }
 
-    .fuel-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; margin-bottom: 18px; }
+    /* Fuel Cards */
+    .fuel-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; margin-bottom: 14px; }
     .fuel-card {
-      border: 2px solid var(--border); border-radius: 10px; padding: 14px; cursor: pointer;
-      background: #fff; transition: 0.15s; text-align: left; position: relative; overflow: hidden;
+      border: 2px solid var(--border); border-radius: 12px; padding: 13px 12px; cursor: pointer;
+      background: #fff; transition: transform 0.08s, border-color 0.12s; text-align: left;
+      position: relative; overflow: hidden; min-height: 78px; user-select: none;
     }
+    .fuel-card:active { transform: scale(0.97); }
     .fuel-card::before {
-      content: ""; position: absolute; top: 0; left: 0; right: 0; height: 5px; background: var(--fuel-color, #0f766e);
+      content: ""; position: absolute; top: 0; left: 0; right: 0; height: 6px; background: var(--fuel-color, #0f766e);
     }
     .fuel-card.selected { border-color: var(--primary); background: #f0fdfa; box-shadow: 0 0 0 3px #ccfbf1; }
-    .fuel-name { font-weight: 700; font-size: 1rem; margin-top: 4px; }
-    .fuel-price { font-size: 1.15rem; font-weight: 800; color: var(--primary); margin-top: 6px; }
-    .fuel-unit { font-size: 0.75rem; color: var(--muted); font-weight: 500; }
+    .fuel-name { font-weight: 800; font-size: 0.98rem; margin-top: 4px; color: var(--text); }
+    .fuel-price { font-size: 1.15rem; font-weight: 900; color: var(--primary); margin-top: 5px; }
+    .fuel-unit { font-size: 0.74rem; color: var(--muted); font-weight: 600; }
 
-    .mode-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+    /* Mode Switch */
+    .mode-switch {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+      background: #f1f5f9; padding: 4px; border-radius: 12px; margin-bottom: 12px;
+    }
     .mode-btn {
-      padding: 10px; border: 1px solid var(--border); border-radius: 8px;
-      background: #f8fafc; font-weight: 600; cursor: pointer;
+      min-height: 44px; border: none; border-radius: 9px;
+      background: transparent; font-weight: 700; font-size: 0.92rem; color: var(--muted); cursor: pointer;
     }
-    .mode-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .mode-btn.active { background: var(--primary); color: #fff; box-shadow: 0 2px 6px rgba(15,118,110,0.28); }
 
-    .quick-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+    /* Quick Presets */
+    .quick-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
     .quick-btn {
-      padding: 9px; border: 1px solid var(--border); background: #f8fafc;
-      border-radius: 8px; font-weight: 600; cursor: pointer;
+      min-height: 46px; border: 1.5px solid var(--border); background: #f8fafc;
+      border-radius: 10px; font-weight: 800; font-size: 0.96rem; color: var(--text); cursor: pointer;
+      user-select: none;
     }
-    .quick-btn:hover { background: #e2e8f0; }
+    .quick-btn:active { background: #ccfbf1; border-color: var(--primary); transform: scale(0.97); }
 
+    /* Tactile Payment Method Pills */
+    .pay-pills { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 14px; }
+    .pay-pill {
+      min-height: 44px; padding: 6px 4px; border: 1.5px solid var(--border); background: #fff;
+      border-radius: 10px; font-weight: 700; font-size: 0.84rem; color: var(--muted); cursor: pointer;
+      user-select: none;
+    }
+    .pay-pill.active { background: #0f172a; color: #fff; border-color: #0f172a; }
+
+    /* Touch POS Display Boxes (Replaces pop-up keyboard inputs) */
+    .pos-display-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+    .pos-display-grid.single { grid-template-columns: 1fr; }
+    .pos-field {
+      border: 2px solid var(--border); border-radius: 12px; padding: 10px 12px;
+      background: #f8fafc; cursor: pointer; transition: 0.12s; user-select: none;
+    }
+    .pos-field.active {
+      border-color: var(--primary); background: #f0fdfa; box-shadow: 0 0 0 3px #ccfbf1;
+    }
+    .pos-field-label {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 0.72rem; font-weight: 800; color: var(--muted); text-transform: uppercase;
+    }
+    .pos-field-tag {
+      font-size: 0.66rem; padding: 2px 6px; border-radius: 999px;
+      background: #e2e8f0; color: var(--text);
+    }
+    .pos-field.active .pos-field-tag { background: var(--primary); color: #fff; }
+    .pos-field-val {
+      font-size: 1.55rem; font-weight: 900; color: var(--text);
+      margin-top: 4px; letter-spacing: -0.02em; line-height: 1.15;
+    }
+    .pos-field-sub { font-size: 0.78rem; font-weight: 700; color: var(--primary); margin-top: 3px; }
+
+    /* Live Change Strip */
+    .change-strip {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 10px 14px; border-radius: 10px; background: #ecfdf5; border: 1.5px solid #a7f3d0;
+      margin-bottom: 10px; font-weight: 800; font-size: 0.95rem; color: #065f46;
+    }
+    .change-strip.negative { background: #fef2f2; border-color: #fecaca; color: var(--danger); }
+
+    /* Quick Cash Bill Chips */
+    .bill-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 10px; }
+    .bill-btn {
+      min-height: 42px; border: 1.5px solid #cbd5e1; background: #fff; color: #0f172a;
+      border-radius: 10px; font-weight: 800; font-size: 0.84rem; cursor: pointer; user-select: none;
+    }
+    .bill-btn.exact { background: #0f766e; color: #fff; border-color: #0f766e; }
+    .bill-btn:active { transform: scale(0.96); }
+
+    /* Android-Friendly On-Screen POS Keypad */
+    .numpad {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px;
+    }
+    .pad-key {
+      min-height: 54px; border: 1.5px solid var(--border); border-radius: 12px;
+      background: #ffffff; color: var(--text); font-size: 1.32rem; font-weight: 800;
+      cursor: pointer; user-select: none; box-shadow: 0 2px 0 #e2e8f0;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .pad-key:active { background: #e2e8f0; transform: translateY(1px); box-shadow: none; }
+    .pad-key.fn { background: #f1f5f9; font-size: 1rem; color: #334155; }
+    .pad-key.clear { background: #fef2f2; border-color: #fecaca; color: var(--danger); font-size: 1rem; }
+    .pad-key.action {
+      grid-column: span 2; background: #0f172a; border-color: #0f172a; color: #fff;
+      font-size: 0.98rem; box-shadow: 0 2px 0 #020617;
+    }
+
+    /* Sticky Bottom Checkout Bar (Mobile Only) */
+    #mobilePayBar { display: none; }
+
+    /* Summary & Stats */
     .summary-box {
       background: #f8fafc; border: 1px solid var(--border); border-radius: 10px;
-      padding: 16px; margin-bottom: 16px;
+      padding: 14px; margin-bottom: 14px;
     }
-    .summary-row { display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 0.92rem; }
+    .summary-row { display: flex; justify-content: space-between; margin-bottom: 7px; font-size: 0.9rem; }
     .summary-total {
-      display: flex; justify-content: space-between; font-size: 1.35rem; font-weight: 800;
+      display: flex; justify-content: space-between; font-size: 1.3rem; font-weight: 800;
       border-top: 1px dashed #cbd5e1; padding-top: 10px; margin-top: 8px; color: var(--primary);
     }
     .change-box {
       display: flex; justify-content: space-between; align-items: center;
-      padding: 12px 14px; border-radius: 8px; background: #ecfdf5; border: 1px solid #a7f3d0;
-      margin: 12px 0 16px; font-weight: 700;
+      padding: 12px 14px; border-radius: 10px; background: #ecfdf5; border: 1.5px solid #a7f3d0;
+      margin: 12px 0 14px; font-weight: 800;
     }
     .change-box.negative { background: #fef2f2; border-color: #fecaca; color: var(--danger); }
 
-    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; margin-bottom: 18px; }
-    .stat-card { background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
-    .stat-label { font-size: 0.8rem; color: var(--muted); font-weight: 600; }
-    .stat-value { font-size: 1.45rem; font-weight: 800; margin-top: 4px; color: var(--text); }
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(155px, 1fr)); gap: 10px; margin-bottom: 14px; }
+    .stat-card { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+    .stat-label { font-size: 0.76rem; color: var(--muted); font-weight: 700; text-transform: uppercase; }
+    .stat-value { font-size: 1.35rem; font-weight: 900; margin-top: 4px; color: var(--text); }
 
-    .table-wrap { overflow-x: auto; }
+    .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
     table { width: 100%; border-collapse: collapse; font-size: 0.87rem; }
-    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); white-space: nowrap; }
-    th { background: #f8fafc; color: var(--muted); font-weight: 700; font-size: 0.77rem; text-transform: uppercase; }
+    th, td { text-align: left; padding: 11px 10px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+    th { background: #f8fafc; color: var(--muted); font-weight: 700; font-size: 0.75rem; text-transform: uppercase; }
 
-    .status-pill { padding: 3px 8px; border-radius: 999px; font-size: 0.74rem; font-weight: 700; }
+    .status-pill { padding: 4px 8px; border-radius: 999px; font-size: 0.73rem; font-weight: 700; }
     .pill-synced { background: #dcfce7; color: #166534; }
     .pill-pending { background: #fef3c7; color: #92400e; }
     .pill-inactive { background: #fee2e2; color: #991b1b; }
 
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
     .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
-    @media (max-width: 760px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
 
     .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.6);
-      display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 1000;
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65);
+      display: flex; align-items: center; justify-content: center; padding: 14px; z-index: 1000;
     }
     .modal {
-      background: #fff; border-radius: 12px; width: 100%; max-width: 440px;
-      max-height: 92vh; overflow-y: auto;
-      padding: 22px; box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+      background: #fff; border-radius: 16px; width: 100%; max-width: 440px;
+      max-height: 90vh; overflow-y: auto;
+      padding: 20px; box-shadow: 0 20px 50px rgba(0,0,0,0.32);
     }
 
     .bt-toggle-row {
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
       padding: 12px; background: #f8fafc; border: 1px solid var(--border);
-      border-radius: 8px; margin: 12px 0;
+      border-radius: 10px; margin: 12px 0;
     }
-    .bt-toggle-row label { margin: 0; color: var(--text); font-size: 0.88rem; cursor: pointer; }
+    .bt-toggle-row label { margin: 0; color: var(--text); font-size: 0.88rem; text-transform: none; cursor: pointer; }
 
     /* Clean light-background receipt & Z-report print layout */
     #receiptArea {
@@ -208,11 +313,67 @@
     .rcpt-row { display: flex; justify-content: space-between; gap: 8px; }
 
     #toast {
-      position: fixed; bottom: 20px; right: 20px; background: #0f172a; color: #fff;
-      padding: 12px 18px; border-radius: 8px; font-size: 0.88rem; font-weight: 600;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.2); z-index: 2000; opacity: 0; pointer-events: none; transition: 0.25s;
+      position: fixed; top: 68px; left: 50%; transform: translateX(-50%);
+      background: #0f172a; color: #fff; padding: 11px 18px; border-radius: 999px;
+      font-size: 0.86rem; font-weight: 700; white-space: nowrap; max-width: 92vw;
+      overflow: hidden; text-overflow: ellipsis;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.28); z-index: 2000; opacity: 0; pointer-events: none; transition: 0.22s;
     }
     #toast.show { opacity: 1; }
+
+    /* === ANDROID MOBILE & PORTRAIT TABLET ADAPTATIONS === */
+    @media (max-width: 860px) {
+      .pos-grid, .grid-2, .grid-3 { grid-template-columns: 1fr; }
+
+      header { padding: 8px 10px; gap: 6px; }
+      .brand h2 { font-size: 0.94rem; max-width: 145px; }
+      #authSourceBadge, #userBadge { display: none; }
+      .badge { padding: 4px 8px; font-size: 0.7rem; }
+      .header-actions .btn-sm { min-height: 32px; padding: 4px 9px; font-size: 0.76rem; }
+
+      /* Android Bottom Navigation Bar */
+      nav {
+        position: fixed; bottom: 0; left: 0; right: 0; z-index: 300;
+        border-top: 1px solid var(--border); border-bottom: none;
+        padding: 4px 6px calc(4px + var(--safe-bottom));
+        justify-content: space-around; gap: 2px;
+        box-shadow: 0 -3px 12px rgba(15,23,42,0.08);
+      }
+      .nav-btn {
+        flex: 1 0 auto; min-width: 62px; flex-direction: column; gap: 2px;
+        padding: 6px 8px; font-size: 0.68rem; border-bottom: none; border-radius: 10px;
+      }
+      .nav-btn .nav-ico { font-size: 1.2rem; }
+      .nav-btn.active { background: #f0fdfa; color: var(--primary); }
+
+      /* Sticky Bottom Pay Bar above Bottom Nav on POS Tab */
+      #mobilePayBar {
+        position: fixed; left: 0; right: 0; bottom: calc(58px + var(--safe-bottom)); z-index: 250;
+        display: flex; align-items: center; justify-content: space-between; gap: 10px;
+        background: #0f172a; color: #fff; padding: 10px 14px;
+        border-top: 1px solid #334155; box-shadow: 0 -4px 14px rgba(0,0,0,0.16);
+      }
+      #mobilePayBar .mp-info { display: flex; flex-direction: column; min-width: 0; }
+      #mobilePayBar .mp-total { font-size: 1.2rem; font-weight: 900; color: #5eead4; line-height: 1.1; }
+      #mobilePayBar .mp-sub { font-size: 0.74rem; color: #cbd5e1; margin-top: 2px; }
+      #mobilePayBar .btn { min-height: 46px; padding: 10px 20px; font-size: 0.96rem; flex-shrink: 0; }
+
+      /* Hide duplicate desktop Complete button on mobile since Sticky Pay Bar handles it */
+      #desktopCompleteBtn { display: none; }
+
+      main { margin: 10px auto; padding: 0 10px calc(145px + var(--safe-bottom)); }
+      .card { padding: 14px; margin-bottom: 12px; }
+      .fuel-grid { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+      .fuel-card { padding: 10px 8px; min-height: 70px; }
+      .fuel-name { font-size: 0.86rem; }
+      .fuel-price { font-size: 0.98rem; }
+      .pad-key { min-height: 52px; }
+    }
+
+    @media (max-width: 390px) {
+      .fuel-grid { grid-template-columns: repeat(2, 1fr); }
+      .pay-pills { grid-template-columns: repeat(2, 1fr); }
+    }
 
     @media print {
       body * { visibility: hidden; }
@@ -243,7 +404,7 @@
           <label for="loginPass">Password</label>
           <input type="password" id="loginPass" placeholder="Enter password" required autocomplete="current-password" />
         </div>
-        <button type="submit" id="loginSubmitBtn" class="btn btn-primary" style="width:100%;">Sign In</button>
+        <button type="submit" id="loginSubmitBtn" class="btn btn-primary" style="width:100%; min-height:50px; font-size:1rem;">Sign In</button>
       </form>
 
       <div id="loginMsg" class="auth-msg hidden"></div>
@@ -271,84 +432,124 @@
         <span id="authSourceBadge" class="badge badge-online">Sheet Verified</span>
       </div>
       <div class="header-actions">
-        <button type="button" id="btHeaderBtn" class="badge badge-bt-off" onclick="openBtModal()" title="Configure 58mm Bluetooth Thermal Printer">🖨 BT: Not Connected</button>
-        <span id="idleTimerBadge" class="badge badge-role" title="Auto-logout countdown on inactivity">⏱ 15:00</span>
-        <span id="netStatusBadge" class="badge badge-online">● Online</span>
-        <span id="pendingBadge" class="badge badge-warn hidden">0 Pending</span>
-        <button id="syncBtn" class="btn btn-primary btn-sm" onclick="syncWithDrive()">↻ Sync Drive</button>
-        <button class="btn btn-outline btn-sm" onclick="logout()">Logout</button>
+        <button type="button" id="btHeaderBtn" class="badge badge-bt-off" onclick="openBtModal()" title="58mm Bluetooth Printer">🖨 BT</button>
+        <span id="idleTimerBadge" class="badge badge-role" title="Auto-logout countdown">⏱ 15:00</span>
+        <span id="netStatusBadge" class="badge badge-online">● On</span>
+        <span id="pendingBadge" class="badge badge-warn hidden">0</span>
+        <button id="syncBtn" class="btn btn-primary btn-sm" onclick="syncWithDrive()">↻ Sync</button>
+        <button class="btn btn-outline btn-sm" onclick="logout()">Exit</button>
       </div>
     </header>
 
     <nav>
-      <button class="nav-btn active" data-tab="posTab" onclick="switchTab('posTab')">POS Terminal</button>
-      <button class="nav-btn" data-tab="historyTab" onclick="switchTab('historyTab')">Sales History</button>
-      <button class="nav-btn" data-tab="shiftTab" onclick="switchTab('shiftTab')">Shift Closing &amp; Meters</button>
-      <button class="nav-btn admin-only hidden" data-tab="pricesTab" onclick="switchTab('pricesTab')">Fuel Prices</button>
-      <button class="nav-btn admin-only hidden" data-tab="usersTab" onclick="switchTab('usersTab')">Cashiers &amp; Users</button>
-      <button class="nav-btn admin-only hidden" data-tab="settingsTab" onclick="switchTab('settingsTab')">Google Drive DB &amp; Station</button>
+      <button class="nav-btn active" data-tab="posTab" onclick="switchTab('posTab')">
+        <span class="nav-ico">⛽</span><span>POS</span>
+      </button>
+      <button class="nav-btn" data-tab="historyTab" onclick="switchTab('historyTab')">
+        <span class="nav-ico">🧾</span><span>Sales</span>
+      </button>
+      <button class="nav-btn" data-tab="shiftTab" onclick="switchTab('shiftTab')">
+        <span class="nav-ico">📊</span><span>Shift</span>
+      </button>
+      <button class="nav-btn admin-only hidden" data-tab="pricesTab" onclick="switchTab('pricesTab')">
+        <span class="nav-ico">🏷️</span><span>Prices</span>
+      </button>
+      <button class="nav-btn admin-only hidden" data-tab="usersTab" onclick="switchTab('usersTab')">
+        <span class="nav-ico">👥</span><span>Users</span>
+      </button>
+      <button class="nav-btn admin-only hidden" data-tab="settingsTab" onclick="switchTab('settingsTab')">
+        <span class="nav-ico">⚙️</span><span>Setup</span>
+      </button>
     </nav>
 
     <main>
-      <!-- TAB 1: POS TERMINAL -->
+      <!-- TAB 1: ANDROID-FRIENDLY POS TERMINAL -->
       <div id="posTab" class="tab-panel">
         <div class="pos-grid">
+          <!-- LEFT: FUEL, MODE, PRESETS, PAYMENT -->
           <div class="card">
-            <h3>1. Select Fuel Type</h3>
+            <h3>1. Select Fuel</h3>
             <div id="fuelGrid" class="fuel-grid"></div>
 
-            <h3>2. Sale Amount or Liters</h3>
             <div class="mode-switch">
-              <button type="button" id="modeAmountBtn" class="mode-btn active" onclick="setSaleMode('amount')">By Amount (₱)</button>
-              <button type="button" id="modeLitersBtn" class="mode-btn" onclick="setSaleMode('liters')">By Liters (L)</button>
+              <button type="button" id="modeAmountBtn" class="mode-btn active" onclick="setSaleMode('amount')">₱ By Amount</button>
+              <button type="button" id="modeLitersBtn" class="mode-btn" onclick="setSaleMode('liters')">⛽ By Liters</button>
             </div>
 
-            <div class="form-group">
-              <label id="saleInputLabel" for="saleInput">Enter Peso Amount (₱)</label>
-              <input type="number" id="saleInput" step="0.01" min="0" placeholder="0.00" oninput="recalcSale()" />
-              <div id="quickPresets" class="quick-grid"></div>
+            <div id="quickPresets" class="quick-grid"></div>
+
+            <label>Payment Method</label>
+            <div id="payPills" class="pay-pills">
+              <button type="button" class="pay-pill active" data-pay="Cash" onclick="setPaymentMethod('Cash')">💵 Cash</button>
+              <button type="button" class="pay-pill" data-pay="GCash" onclick="setPaymentMethod('GCash')">📱 GCash</button>
+              <button type="button" class="pay-pill" data-pay="Card" onclick="setPaymentMethod('Card')">💳 Card</button>
+              <button type="button" class="pay-pill" data-pay="PO / Fleet" onclick="setPaymentMethod('PO / Fleet')">🚐 PO/Fleet</button>
             </div>
 
-            <div class="grid-2" style="margin-top:14px;">
-              <div class="form-group">
-                <label for="paymentMethod">Payment Method</label>
-                <select id="paymentMethod" onchange="recalcSale()">
-                  <option value="Cash">Cash</option>
-                  <option value="GCash">GCash</option>
-                  <option value="Card">Card</option>
-                  <option value="PO / Fleet">PO / Fleet Account</option>
-                </select>
-              </div>
-              <div class="form-group">
-                <label for="plateNo">Plate No. / Reference (Optional)</label>
-                <input type="text" id="plateNo" placeholder="e.g. ABC 1234" />
-              </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label for="plateNo">Plate No. / Reference (Optional)</label>
+              <input type="text" id="plateNo" placeholder="e.g. ABC 1234" autocomplete="off" />
             </div>
           </div>
 
+          <!-- RIGHT: TOUCH DISPLAY & BUILT-IN NUMPAD -->
           <div class="card">
-            <h3>3. Checkout Summary</h3>
-            <div class="summary-box">
-              <div class="summary-row"><span>Fuel Selected</span><strong id="sumFuel">—</strong></div>
-              <div class="summary-row"><span>Price per Liter</span><strong id="sumPrice">₱0.00</strong></div>
-              <div class="summary-row"><span>Volume Dispensed</span><strong id="sumLiters">0.000 L</strong></div>
-              <div class="summary-total"><span>TOTAL</span><span id="sumTotal">₱0.00</span></div>
-            </div>
+            <h3>2. Keypad &amp; Checkout</h3>
 
-            <div id="cashTenderGroup" class="form-group">
-              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px;">
-                <label for="cashTendered" style="margin:0;">Cash Tendered (₱)</label>
-                <button type="button" class="btn btn-outline btn-sm" onclick="setExactCash()">Exact Amount</button>
+            <div id="posDisplayGrid" class="pos-display-grid">
+              <div id="saleFieldBox" class="pos-field active" onclick="setPadTarget('sale')">
+                <div class="pos-field-label">
+                  <span id="saleBoxTitle">Peso Amount</span>
+                  <span class="pos-field-tag">TAP</span>
+                </div>
+                <div id="dispSaleVal" class="pos-field-val">₱0.00</div>
+                <div id="dispSaleSub" class="pos-field-sub">0.000 L • —</div>
               </div>
-              <input type="number" id="cashTendered" step="0.01" min="0" placeholder="0.00" oninput="recalcSale()" />
+
+              <div id="cashFieldBox" class="pos-field" onclick="setPadTarget('cash')">
+                <div class="pos-field-label">
+                  <span>Cash Tendered</span>
+                  <span class="pos-field-tag">TAP</span>
+                </div>
+                <div id="dispCashVal" class="pos-field-val">₱0.00</div>
+                <div id="dispCashSub" class="pos-field-sub">Tap bills or keypad</div>
+              </div>
             </div>
 
-            <div id="changeBox" class="change-box">
+            <div id="changeStrip" class="change-strip">
               <span>CHANGE</span>
               <span id="sumChange">₱0.00</span>
             </div>
 
-            <button id="completeSaleBtn" class="btn btn-primary" style="width:100%; padding:14px; font-size:1rem;" onclick="completeSale()" disabled>
+            <div id="billRow" class="bill-row">
+              <button type="button" class="bill-btn exact" onclick="setExactCash()">Exact</button>
+              <button type="button" class="bill-btn" onclick="addCashBill(100)">+₱100</button>
+              <button type="button" class="bill-btn" onclick="addCashBill(500)">+₱500</button>
+              <button type="button" class="bill-btn" onclick="addCashBill(1000)">+₱1,000</button>
+            </div>
+
+            <div class="numpad">
+              <button type="button" class="pad-key" onclick="padPress('7')">7</button>
+              <button type="button" class="pad-key" onclick="padPress('8')">8</button>
+              <button type="button" class="pad-key" onclick="padPress('9')">9</button>
+              <button type="button" class="pad-key fn" onclick="padPress('BACK')">⌫</button>
+
+              <button type="button" class="pad-key" onclick="padPress('4')">4</button>
+              <button type="button" class="pad-key" onclick="padPress('5')">5</button>
+              <button type="button" class="pad-key" onclick="padPress('6')">6</button>
+              <button type="button" class="pad-key clear" onclick="padPress('CLEAR')">CLR</button>
+
+              <button type="button" class="pad-key" onclick="padPress('1')">1</button>
+              <button type="button" class="pad-key" onclick="padPress('2')">2</button>
+              <button type="button" class="pad-key" onclick="padPress('3')">3</button>
+              <button type="button" class="pad-key fn" onclick="padPress('00')">00</button>
+
+              <button type="button" class="pad-key" onclick="padPress('.')">.</button>
+              <button type="button" class="pad-key" onclick="padPress('0')">0</button>
+              <button type="button" id="padActionBtn" class="pad-key action" onclick="padPress('EXACT')">EXACT CASH</button>
+            </div>
+
+            <button id="desktopCompleteBtn" class="btn btn-primary" style="width:100%; min-height:54px; font-size:1.05rem;" onclick="completeSale()" disabled>
               Complete Sale &amp; Print Receipt
             </button>
           </div>
@@ -360,16 +561,16 @@
         <div class="stats-grid">
           <div class="stat-card"><div class="stat-label">Today's Sales</div><div id="statSales" class="stat-value">₱0.00</div></div>
           <div class="stat-card"><div class="stat-label">Today's Volume</div><div id="statLiters" class="stat-value">0.00 L</div></div>
-          <div class="stat-card"><div class="stat-label">Transactions Today</div><div id="statCount" class="stat-value">0</div></div>
-          <div class="stat-card"><div class="stat-label">Waiting for Drive Sync</div><div id="statPending" class="stat-value">0</div></div>
+          <div class="stat-card"><div class="stat-label">Transactions</div><div id="statCount" class="stat-value">0</div></div>
+          <div class="stat-card"><div class="stat-label">Pending Sync</div><div id="statPending" class="stat-value">0</div></div>
         </div>
 
         <div class="card">
           <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:14px;">
             <h3 style="margin:0;">Transaction Records</h3>
-            <div style="display:flex; gap:8px; flex-wrap:wrap;">
-              <input type="date" id="historyDateFilter" style="width:auto;" onchange="renderHistory()" />
-              <input type="text" id="historySearch" placeholder="Search cashier, fuel, plate..." style="width:200px;" oninput="renderHistory()" />
+            <div style="display:flex; gap:8px; flex-wrap:wrap; width:100%;">
+              <input type="date" id="historyDateFilter" style="flex:1; min-width:140px;" onchange="renderHistory()" />
+              <input type="text" id="historySearch" placeholder="Search cashier, fuel, plate..." style="flex:2; min-width:160px;" oninput="renderHistory()" />
               <button class="btn btn-outline btn-sm" onclick="exportCSV()">Export CSV</button>
             </div>
           </div>
@@ -379,7 +580,6 @@
               <thead>
                 <tr>
                   <th>Date/Time</th>
-                  <th>Tx ID</th>
                   <th>Cashier</th>
                   <th>Fuel</th>
                   <th>Liters</th>
@@ -401,7 +601,7 @@
         <div class="pos-grid">
           <div class="card">
             <h3>1. Shift Details &amp; Pump Meter Readings</h3>
-            <div class="grid-3" style="margin-bottom:16px;">
+            <div class="grid-3" style="margin-bottom:14px;">
               <div class="form-group">
                 <label for="shiftDate">Shift Date</label>
                 <input type="date" id="shiftDate" onchange="recalcShift()" />
@@ -428,7 +628,7 @@
                     <th>Fuel Pump</th>
                     <th>Opening Meter</th>
                     <th>Closing Meter</th>
-                    <th>Meter Liters</th>
+                    <th>Liters</th>
                   </tr>
                 </thead>
                 <tbody id="meterInputsBody"></tbody>
@@ -461,7 +661,7 @@
 
             <div class="form-group">
               <label for="shActualCash">Actual Cash Counted in Drawer (₱)</label>
-              <input type="number" id="shActualCash" step="0.01" min="0" placeholder="0.00" oninput="recalcShift()" />
+              <input type="number" inputmode="decimal" id="shActualCash" step="0.01" min="0" placeholder="0.00" oninput="recalcShift()" />
             </div>
 
             <div id="shCashVarBox" class="change-box">
@@ -469,7 +669,7 @@
               <span id="shCashVar">₱0.00</span>
             </div>
 
-            <button class="btn btn-primary" style="width:100%; padding:13px;" onclick="submitShiftReport()">
+            <button class="btn btn-primary" style="width:100%; min-height:50px;" onclick="submitShiftReport()">
               Submit Shift Report &amp; Print
             </button>
           </div>
@@ -486,8 +686,8 @@
                   <th>Cashier</th>
                   <th>POS Sales</th>
                   <th>Actual Cash</th>
-                  <th>Cash Over/Short</th>
-                  <th>Meter vs POS (L)</th>
+                  <th>Over/Short</th>
+                  <th>Meter Var</th>
                   <th>Sync</th>
                   <th>Action</th>
                 </tr>
@@ -515,11 +715,11 @@
               </div>
               <div class="form-group">
                 <label for="newProdPrice">Price per Liter (₱)</label>
-                <input type="number" id="newProdPrice" step="0.01" min="0.01" placeholder="65.00" required />
+                <input type="number" inputmode="decimal" id="newProdPrice" step="0.01" min="0.01" placeholder="65.00" required />
               </div>
               <div class="form-group">
                 <label for="newProdColor">Card Accent Color</label>
-                <input type="color" id="newProdColor" value="#2563eb" style="height:42px; padding:4px;" />
+                <input type="color" id="newProdColor" value="#2563eb" style="height:46px; padding:4px;" />
               </div>
               <button type="submit" class="btn btn-primary" style="width:100%;">Add Fuel Product</button>
             </form>
@@ -531,7 +731,7 @@
       <div id="usersTab" class="tab-panel hidden">
         <div class="grid-2">
           <div class="card">
-            <h3>Registered Accounts (Synced with Google Sheet)</h3>
+            <h3>Registered Accounts</h3>
             <div class="table-wrap">
               <table>
                 <thead>
@@ -599,13 +799,13 @@
               Hardcoded Drive URL is active in index.html. Cashiers connect automatically without manual setup.
             </p>
             <div class="form-group">
-              <label for="gasUrlInput">Google Apps Script Web App URL (must end in /exec)</label>
+              <label for="gasUrlInput">Google Apps Script Web App URL (ends in /exec)</label>
               <input type="url" id="gasUrlInput" placeholder="https://script.google.com/macros/s/.../exec" />
             </div>
-            <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:12px;">
-              <button class="btn btn-primary" onclick="saveDriveUrl()">Save &amp; Sync Now</button>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;">
+              <button class="btn btn-primary" onclick="saveDriveUrl()">Save &amp; Sync</button>
               <button class="btn btn-outline" onclick="testDriveConnection()">Test API</button>
-              <button class="btn btn-outline" onclick="clearDriveUrl()">Clear Local URL</button>
+              <button class="btn btn-outline" onclick="clearDriveUrl()">Clear Local</button>
             </div>
             <p id="sheetNameInfo" style="margin-top:14px; font-size:0.84rem; color:var(--text); font-weight:600;"></p>
             <p id="lastSyncInfo" style="margin-top:4px; font-size:0.83rem; color:var(--muted);">Last synced: Never</p>
@@ -628,14 +828,25 @@
               </div>
               <div class="form-group">
                 <label for="setIdleTimeout">Idle Auto-Logout Timer (Minutes, 0 = Off)</label>
-                <input type="number" id="setIdleTimeout" min="0" max="120" step="1" required />
+                <input type="number" inputmode="numeric" id="setIdleTimeout" min="0" max="120" step="1" required />
               </div>
-              <button type="submit" class="btn btn-primary" style="width:100%;">Save Station &amp; Security Settings</button>
+              <button type="submit" class="btn btn-primary" style="width:100%;">Save Settings</button>
             </form>
           </div>
         </div>
       </div>
     </main>
+
+    <!-- MOBILE STICKY CHECKOUT BAR (POS TAB ONLY) -->
+    <div id="mobilePayBar">
+      <div class="mp-info">
+        <span id="mpTotal" class="mp-total">₱0.00</span>
+        <span id="mpSub" class="mp-sub">0.000 L • Change ₱0.00</span>
+      </div>
+      <button id="mobileCompleteBtn" class="btn btn-primary" onclick="completeSale()" disabled>
+        CHARGE ✓
+      </button>
+    </div>
   </section>
 
   <!-- RECEIPT / SHIFT REPORT MODAL -->
@@ -644,8 +855,8 @@
       <div id="receiptArea"></div>
       <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:16px;">
         <button id="modalBtPrintBtn" class="btn btn-bt" style="flex:1;" onclick="btPrintCurrentModal()">⚡ BT Print (58mm)</button>
-        <button class="btn btn-outline" style="flex:1;" onclick="window.print()">🖨 System Print</button>
-        <button class="btn btn-outline" onclick="closeReceiptModal()">Close</button>
+        <button class="btn btn-outline" style="flex:1;" onclick="window.print()">🖨 Print</button>
+        <button class="btn btn-outline" style="width:100%;" onclick="closeReceiptModal()">Close</button>
       </div>
     </div>
   </div>
@@ -655,7 +866,7 @@
     <div class="modal">
       <h3 style="margin-bottom:8px;">58mm Bluetooth Thermal Printer</h3>
       <p style="font-size:0.83rem; color:var(--muted); margin-bottom:12px; line-height:1.45;">
-        Connect a BLE-capable 58mm ESC/POS receipt printer (Android Chrome / Desktop Chrome over HTTPS).
+        Connect a BLE-capable 58mm ESC/POS receipt printer via Chrome on Android/Desktop (HTTPS).
       </p>
 
       <div id="btSupportWarn" class="auth-msg auth-err hidden" style="margin-bottom:12px;">
@@ -763,26 +974,31 @@
       sheetName: '',
       currentUser: null,
       authSource: 'Offline Cache',
+      activeTab: 'posTab',
       selectedFuelId: null,
-      saleMode: 'amount',
+      saleMode: 'amount',       // 'amount' | 'liters'
+      paymentMethod: 'Cash',    // 'Cash' | 'GCash' | 'Card' | 'PO / Fleet'
+      activePadTarget: 'sale',  // 'sale' | 'cash'
+      saleStr: '',
+      cashStr: '',
       isSyncing: false,
       idleDeadline: 0,
       idleIntervalId: null,
       idleWarned: false,
       lastActivityReset: 0,
       btAutoPrint: false,
-      currentModalDoc: null // { type: 'sale' | 'shift', data: obj }
+      currentModalDoc: null
     };
 
     // === WEB BLUETOOTH 58MM THERMAL PRINTER ENGINE ===
     const BT_SERVICE_UUIDS = [
-      '000018f0-0000-1000-8000-00805f9b34fb', // Standard BLE Printer (GOOJPRT, RPP02N, MPT-II, Xprinter)
-      'e7810a71-73ae-499d-8c15-faa9aef0c3f2', // Star / Generic BLE Thermal
-      '49535343-fe7d-4ae5-8fa9-9fafd205e455', // Microchip / ISSC Transparent UART
-      '0000ae30-0000-1000-8000-00805f9b34fb', // JDY / Generic Chinese 58mm
-      '0000ff00-0000-1000-8000-00805f9b34fb', // Common POS-58 BLE Service
-      '0000fee7-0000-1000-8000-00805f9b34fb', // Alternate Thermal Service
-      '0000ffe0-0000-1000-8000-00805f9b34fb'  // HM-10 / Serial BLE Bridge
+      '000018f0-0000-1000-8000-00805f9b34fb',
+      'e7810a71-73ae-499d-8c15-faa9aef0c3f2',
+      '49535343-fe7d-4ae5-8fa9-9fafd205e455',
+      '0000ae30-0000-1000-8000-00805f9b34fb',
+      '0000ff00-0000-1000-8000-00805f9b34fb',
+      '0000fee7-0000-1000-8000-00805f9b34fb',
+      '0000ffe0-0000-1000-8000-00805f9b34fb'
     ];
 
     const BT_PREFERRED_CHAR_UUIDS = [
@@ -809,7 +1025,7 @@
       const connected = isBtConnected();
       const hdrBtn = document.getElementById('btHeaderBtn');
       if (hdrBtn) {
-        hdrBtn.textContent = connected ? `🖨 BT: ${btPrinter.name || '58mm Ready'}` : '🖨 BT: Not Connected';
+        hdrBtn.textContent = connected ? '🖨 BT OK' : '🖨 BT';
         hdrBtn.className = 'badge ' + (connected ? 'badge-bt-on' : 'badge-bt-off');
       }
 
@@ -829,9 +1045,7 @@
       if (testBtn) testBtn.disabled = !connected;
       if (discBtn) discBtn.classList.toggle('hidden', !connected);
       if (connBtn) connBtn.textContent = connected ? '🔄 Switch Printer' : '🔗 Pair / Connect Printer';
-      if (modalPrintBtn) {
-        modalPrintBtn.textContent = connected ? '⚡ BT Print (58mm)' : '🔗 Connect & BT Print';
-      }
+      if (modalPrintBtn) modalPrintBtn.textContent = connected ? '⚡ BT Print (58mm)' : '🔗 Connect & BT Print';
       if (autoToggle) autoToggle.checked = Boolean(state.btAutoPrint);
     }
 
@@ -856,33 +1070,21 @@
     async function btFindWritableCharacteristic(server) {
       const services = await server.getPrimaryServices();
       const candidates = [];
-
       for (const svc of services) {
-        // Skip standard Generic Access (0x1800) and Generic Attribute (0x1801)
         const sUuid = svc.uuid.toLowerCase();
         if (sUuid.startsWith('00001800') || sUuid.startsWith('00001801')) continue;
-
         try {
           const chars = await svc.getCharacteristics();
           for (const ch of chars) {
-            if (ch.properties.writeWithoutResponse || ch.properties.write) {
-              candidates.push(ch);
-            }
+            if (ch.properties.writeWithoutResponse || ch.properties.write) candidates.push(ch);
           }
-        } catch {
-          // Skip unreadable services
-        }
+        } catch {}
       }
-
       if (!candidates.length) return null;
-
-      // Prefer known ESC/POS printer write characteristics
       for (const pref of BT_PREFERRED_CHAR_UUIDS) {
         const match = candidates.find(c => c.uuid.toLowerCase() === pref);
         if (match) return match;
       }
-
-      // Otherwise prefer writeWithoutResponse for faster thermal streaming
       return candidates.find(c => c.properties.writeWithoutResponse) || candidates[0];
     }
 
@@ -891,30 +1093,24 @@
         showToast('Web Bluetooth requires Chrome on Android/Desktop over HTTPS.');
         return false;
       }
-
       const btn = document.getElementById('btConnectBtn');
-      if (btn) { btn.disabled = true; btn.textContent = 'Scanning BLE devices...'; }
-
+      if (btn) { btn.disabled = true; btn.textContent = 'Scanning BLE...'; }
       try {
         const device = await navigator.bluetooth.requestDevice({
           acceptAllDevices: true,
           optionalServices: BT_SERVICE_UUIDS
         });
-
         device.addEventListener('gattserverdisconnected', () => {
           btPrinter.characteristic = null;
           updateBtUI();
           showToast('Bluetooth printer disconnected.');
         });
-
         const server = await device.gatt.connect();
         const characteristic = await btFindWritableCharacteristic(server);
-
         if (!characteristic) {
           device.gatt.disconnect();
-          throw new Error('No writable BLE printer channel found. Ensure printer supports BLE (not Classic-only SPP).');
+          throw new Error('No writable BLE printer channel found.');
         }
-
         btPrinter.device = device;
         btPrinter.characteristic = characteristic;
         btPrinter.name = device.name || '58mm Thermal';
@@ -922,9 +1118,7 @@
         showToast('Connected to ' + btPrinter.name);
         return true;
       } catch (err) {
-        if (err && err.name !== 'NotFoundError') {
-          showToast('BT Connect failed: ' + err.message);
-        }
+        if (err && err.name !== 'NotFoundError') showToast('BT Connect failed: ' + err.message);
         updateBtUI();
         return false;
       } finally {
@@ -938,14 +1132,8 @@
         try {
           const server = await btPrinter.device.gatt.connect();
           const ch = await btFindWritableCharacteristic(server);
-          if (ch) {
-            btPrinter.characteristic = ch;
-            updateBtUI();
-            return true;
-          }
-        } catch {
-          // Fall through to fresh pair prompt
-        }
+          if (ch) { btPrinter.characteristic = ch; updateBtUI(); return true; }
+        } catch {}
       }
       return await btConnectPrinter();
     }
@@ -961,7 +1149,6 @@
       showToast('Printer disconnected.');
     }
 
-    // ESC/POS byte helpers (58mm = 32 characters per line)
     const ESC_WIDTH = 32;
     const ESC_CMD = {
       INIT: [0x1B, 0x40],
@@ -991,37 +1178,28 @@
     }
 
     function btLine(left, right) {
-      const l = btSafeText(left);
-      const r = btSafeText(right);
+      const l = btSafeText(left), r = btSafeText(right);
       const gap = ESC_WIDTH - l.length - r.length;
       if (gap >= 1) return l + ' '.repeat(gap) + r;
-      const maxL = Math.max(1, ESC_WIDTH - r.length - 1);
-      return l.slice(0, maxL) + ' ' + r;
+      return l.slice(0, Math.max(1, ESC_WIDTH - r.length - 1)) + ' ' + r;
     }
 
     function btWrap(text) {
       const clean = btSafeText(text).trim();
       if (!clean) return [];
-      const words = clean.split(/\s+/);
-      const lines = [];
+      const words = clean.split(/\s+/), lines = [];
       let cur = '';
       for (const w of words) {
-        if (!cur) {
-          cur = w.length > ESC_WIDTH ? w.slice(0, ESC_WIDTH) : w;
-        } else if (cur.length + 1 + w.length <= ESC_WIDTH) {
-          cur += ' ' + w;
-        } else {
-          lines.push(cur);
-          cur = w.length > ESC_WIDTH ? w.slice(0, ESC_WIDTH) : w;
-        }
+        if (!cur) cur = w.length > ESC_WIDTH ? w.slice(0, ESC_WIDTH) : w;
+        else if (cur.length + 1 + w.length <= ESC_WIDTH) cur += ' ' + w;
+        else { lines.push(cur); cur = w.length > ESC_WIDTH ? w.slice(0, ESC_WIDTH) : w; }
       }
       if (cur) lines.push(cur);
       return lines;
     }
 
     function btMakeBuilder() {
-      const chunks = [];
-      const enc = new TextEncoder();
+      const chunks = [], enc = new TextEncoder();
       return {
         cmd(bytes) { chunks.push(new Uint8Array(bytes)); },
         text(str) { chunks.push(enc.encode(btSafeText(str) + '\n')); },
@@ -1037,13 +1215,10 @@
     }
 
     function buildSaleEscPos(tx) {
-      const st = state.settings;
-      const b = btMakeBuilder();
+      const st = state.settings, b = btMakeBuilder();
       const dt = new Date(tx.timestamp).toLocaleString('en-PH', {
-        year: 'numeric', month: '2-digit', day: '2-digit',
-        hour: '2-digit', minute: '2-digit', hour12: true
+        year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: true
       });
-
       b.cmd(ESC_CMD.INIT);
       b.cmd(ESC_CMD.ALIGN_CENTER);
       b.cmd(ESC_CMD.BOLD_ON);
@@ -1053,7 +1228,6 @@
       b.cmd(ESC_CMD.BOLD_OFF);
       if (st.stationAddress) btWrap(st.stationAddress).forEach(l => b.text(l));
       b.text('Official Pump Receipt');
-
       b.cmd(ESC_CMD.ALIGN_LEFT);
       b.hr();
       b.text(btLine('Receipt:', tx.id));
@@ -1061,13 +1235,11 @@
       b.text(btLine('Cashier:', tx.cashier));
       if (tx.plateNo) b.text(btLine('Plate No:', tx.plateNo));
       b.hr();
-
       b.cmd(ESC_CMD.BOLD_ON);
       b.text(btLine(tx.fuelName, btPeso(tx.totalAmount)));
       b.cmd(ESC_CMD.BOLD_OFF);
       b.text(`${Number(tx.liters).toFixed(3)} L x ${btPeso(tx.pricePerLiter)}/L`);
       b.hr();
-
       b.cmd(ESC_CMD.BOLD_ON);
       b.cmd(ESC_CMD.SIZE_TALL);
       b.text(btLine('TOTAL DUE', btPeso(tx.totalAmount)));
@@ -1076,7 +1248,6 @@
       b.text(btLine(`Pay (${tx.paymentMethod}):`, btPeso(tx.cashTendered)));
       b.text(btLine('Change:', btPeso(tx.change)));
       b.hr();
-
       b.cmd(ESC_CMD.ALIGN_CENTER);
       btWrap(st.receiptFooter || 'Thank you for fueling with Eco Oil!').forEach(l => b.text(l));
       b.cmd(ESC_CMD.FEED_4);
@@ -1085,9 +1256,7 @@
     }
 
     function buildShiftEscPos(sh) {
-      const st = state.settings;
-      const b = btMakeBuilder();
-
+      const st = state.settings, b = btMakeBuilder();
       b.cmd(ESC_CMD.INIT);
       b.cmd(ESC_CMD.ALIGN_CENTER);
       b.cmd(ESC_CMD.BOLD_ON);
@@ -1101,7 +1270,6 @@
       }
       b.text('SHIFT CLOSING REPORT (Z-READ)');
       b.cmd(ESC_CMD.BOLD_OFF);
-
       b.cmd(ESC_CMD.ALIGN_LEFT);
       b.hr();
       b.text(btLine('Report ID:', sh.id));
@@ -1109,58 +1277,31 @@
       b.text(btLine('Shift:', sh.shiftLabel));
       b.text(btLine('Cashier:', sh.cashier));
       b.hr();
-
-      b.cmd(ESC_CMD.BOLD_ON);
-      b.text('SALES SUMMARY');
-      b.cmd(ESC_CMD.BOLD_OFF);
+      b.cmd(ESC_CMD.BOLD_ON); b.text('SALES SUMMARY'); b.cmd(ESC_CMD.BOLD_OFF);
       b.text(btLine('Cash Sales:', btPeso(sh.posCashSales)));
       b.text(btLine('Non-Cash:', btPeso(sh.posNonCashSales)));
-      b.cmd(ESC_CMD.BOLD_ON);
-      b.text(btLine('TOTAL POS:', btPeso(sh.posTotalSales)));
-      b.cmd(ESC_CMD.BOLD_OFF);
+      b.cmd(ESC_CMD.BOLD_ON); b.text(btLine('TOTAL POS:', btPeso(sh.posTotalSales))); b.cmd(ESC_CMD.BOLD_OFF);
       b.hr();
-
-      b.cmd(ESC_CMD.BOLD_ON);
-      b.text('CASH RECONCILIATION');
-      b.cmd(ESC_CMD.BOLD_OFF);
+      b.cmd(ESC_CMD.BOLD_ON); b.text('CASH RECONCILIATION'); b.cmd(ESC_CMD.BOLD_OFF);
       b.text(btLine('Actual Cash:', btPeso(sh.actualCash)));
-      b.cmd(ESC_CMD.BOLD_ON);
-      b.text(btLine('Over/Short:', btPeso(sh.cashVariance)));
-      b.cmd(ESC_CMD.BOLD_OFF);
+      b.cmd(ESC_CMD.BOLD_ON); b.text(btLine('Over/Short:', btPeso(sh.cashVariance))); b.cmd(ESC_CMD.BOLD_OFF);
       b.hr();
-
-      b.cmd(ESC_CMD.BOLD_ON);
-      b.text('PUMP METER VS POS');
-      b.cmd(ESC_CMD.BOLD_OFF);
-      if (sh.meterSummary) {
-        sh.meterSummary.split('|').forEach(part => {
-          btWrap(part.trim()).forEach(l => b.text(l));
-        });
-      }
+      b.cmd(ESC_CMD.BOLD_ON); b.text('PUMP METER VS POS'); b.cmd(ESC_CMD.BOLD_OFF);
+      if (sh.meterSummary) sh.meterSummary.split('|').forEach(part => btWrap(part.trim()).forEach(l => b.text(l)));
       b.text(btLine('Meter Liters:', Number(sh.meterLiters).toFixed(3) + ' L'));
       b.text(btLine('POS Liters:', Number(sh.posLiters).toFixed(3) + ' L'));
-      b.cmd(ESC_CMD.BOLD_ON);
-      b.text(btLine('Variance (L):', Number(sh.litersVariance).toFixed(3) + ' L'));
-      b.cmd(ESC_CMD.BOLD_OFF);
-
-      if (sh.notes) {
-        b.hr();
-        btWrap('Notes: ' + sh.notes).forEach(l => b.text(l));
-      }
-
+      b.cmd(ESC_CMD.BOLD_ON); b.text(btLine('Variance (L):', Number(sh.litersVariance).toFixed(3) + ' L')); b.cmd(ESC_CMD.BOLD_OFF);
+      if (sh.notes) { b.hr(); btWrap('Notes: ' + sh.notes).forEach(l => b.text(l)); }
       b.hr();
-      b.text('');
-      b.text('Cashier Sign: __________________');
-      b.text('');
-      b.text('Checked By:   __________________');
+      b.text(''); b.text('Cashier Sign: __________________');
+      b.text(''); b.text('Checked By:   __________________');
       b.cmd(ESC_CMD.FEED_4);
       b.cmd(ESC_CMD.PARTIAL_CUT);
       return b.toUint8Array();
     }
 
     function buildTestEscPos() {
-      const st = state.settings;
-      const b = btMakeBuilder();
+      const st = state.settings, b = btMakeBuilder();
       b.cmd(ESC_CMD.INIT);
       b.cmd(ESC_CMD.ALIGN_CENTER);
       b.cmd(ESC_CMD.BOLD_ON);
@@ -1173,7 +1314,6 @@
       b.hr();
       b.text('12345678901234567890123456789012');
       b.text(btLine('Printer:', btPrinter.name || 'BLE 58mm'));
-      b.text(btLine('Width:', '32 Chars (58mm)'));
       b.text(btLine('Sample:', btPeso(1250.50)));
       b.hr();
       b.cmd(ESC_CMD.ALIGN_CENTER);
@@ -1184,17 +1324,12 @@
     }
 
     async function btSendPayload(uint8Data) {
-      if (btPrinter.isPrinting) {
-        showToast('Printer is busy. Please wait...');
-        return false;
-      }
+      if (btPrinter.isPrinting) { showToast('Printer busy...'); return false; }
       const ok = await btEnsureConnected();
       if (!ok || !btPrinter.characteristic) return false;
-
       btPrinter.isPrinting = true;
       try {
-        const ch = btPrinter.characteristic;
-        const CHUNK_SIZE = 20; // Safe BLE MTU packet size across Android 58mm printers
+        const ch = btPrinter.characteristic, CHUNK_SIZE = 20;
         for (let i = 0; i < uint8Data.length; i += CHUNK_SIZE) {
           const slice = uint8Data.slice(i, i + CHUNK_SIZE);
           if (ch.properties.writeWithoutResponse && typeof ch.writeValueWithoutResponse === 'function') {
@@ -1217,9 +1352,7 @@
       }
     }
 
-    async function btPrintTest() {
-      await btSendPayload(buildTestEscPos());
-    }
+    async function btPrintTest() { await btSendPayload(buildTestEscPos()); }
 
     async function btPrintCurrentModal() {
       if (!state.currentModalDoc) return;
@@ -1238,17 +1371,10 @@
 
     // === HELPERS ===
     function loadJSON(key, fallback) {
-      try {
-        const raw = localStorage.getItem(key);
-        return raw ? JSON.parse(raw) : fallback;
-      } catch {
-        return fallback;
-      }
+      try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; }
+      catch { return fallback; }
     }
-
-    function saveJSON(key, val) {
-      localStorage.setItem(key, JSON.stringify(val));
-    }
+    function saveJSON(key, val) { localStorage.setItem(key, JSON.stringify(val)); }
 
     function fmtPeso(num) {
       const n = Number(num || 0);
@@ -1265,15 +1391,12 @@
       t.textContent = msg;
       t.classList.add('show');
       clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => t.classList.remove('show'), 3500);
+      window._toastTimer = setTimeout(() => t.classList.remove('show'), 3200);
     }
 
     function showLoginMessage(msg, isError) {
       const el = document.getElementById('loginMsg');
-      if (!msg) {
-        el.classList.add('hidden');
-        return;
-      }
+      if (!msg) { el.classList.add('hidden'); return; }
       el.textContent = msg;
       el.className = 'auth-msg ' + (isError ? 'auth-err' : 'auth-info');
       el.classList.remove('hidden');
@@ -1291,8 +1414,7 @@
 
     function getIdleMinutes() {
       const parsed = parseInt(state.settings.idleTimeoutMinutes, 10);
-      if (isNaN(parsed)) return DEFAULT_SETTINGS.idleTimeoutMinutes;
-      return Math.max(0, Math.min(120, parsed));
+      return isNaN(parsed) ? DEFAULT_SETTINGS.idleTimeoutMinutes : Math.max(0, Math.min(120, parsed));
     }
 
     async function gasPost(url, payload, timeoutMs = 14000) {
@@ -1307,11 +1429,8 @@
           signal: controller.signal
         });
         const text = await res.text();
-        try {
-          return JSON.parse(text);
-        } catch {
-          throw new Error('Invalid response from Google Script. Redeploy with Access = Anyone.');
-        }
+        try { return JSON.parse(text); }
+        catch { throw new Error('Invalid response from Google Script. Redeploy with Access = Anyone.'); }
       } finally {
         clearTimeout(timer);
       }
@@ -1319,14 +1438,11 @@
 
     // === IDLE AUTO-LOGOUT MONITOR ===
     function bindIdleEvents() {
-      const events = ['mousemove', 'mousedown', 'keydown', 'touchstart', 'click', 'scroll', 'input'];
-      events.forEach(evt => {
+      ['mousemove', 'mousedown', 'keydown', 'touchstart', 'click', 'scroll', 'input'].forEach(evt => {
         window.addEventListener(evt, handleUserActivity, { passive: true });
       });
       document.addEventListener('visibilitychange', () => {
-        if (document.visibilityState === 'visible' && state.currentUser) {
-          checkIdleTick();
-        }
+        if (document.visibilityState === 'visible' && state.currentUser) checkIdleTick();
       });
     }
 
@@ -1343,10 +1459,7 @@
       const badge = document.getElementById('idleTimerBadge');
       if (mins <= 0) {
         state.idleDeadline = 0;
-        if (badge) {
-          badge.textContent = '⏱ Lock: Off';
-          badge.className = 'badge badge-role';
-        }
+        if (badge) { badge.textContent = '⏱ Off'; badge.className = 'badge badge-role'; }
         return;
       }
       state.idleDeadline = Date.now() + mins * 60 * 1000;
@@ -1361,10 +1474,7 @@
     }
 
     function stopIdleMonitor() {
-      if (state.idleIntervalId) {
-        clearInterval(state.idleIntervalId);
-        state.idleIntervalId = null;
-      }
+      if (state.idleIntervalId) { clearInterval(state.idleIntervalId); state.idleIntervalId = null; }
       state.idleDeadline = 0;
       state.idleWarned = false;
     }
@@ -1373,16 +1483,14 @@
       if (!state.currentUser) return;
       const mins = getIdleMinutes();
       if (mins <= 0) return;
-
       const remaining = state.idleDeadline - Date.now();
       if (remaining <= 0) {
         logout(`Logged out automatically after ${mins} minute${mins === 1 ? '' : 's'} of inactivity.`);
         return;
       }
-
       if (remaining <= 60000 && !state.idleWarned) {
         state.idleWarned = true;
-        showToast('Inactivity warning: Auto-logout in 60 seconds.');
+        showToast('Inactivity warning: Auto-logout in 60s.');
       }
       updateIdleBadge(remaining);
     }
@@ -1396,6 +1504,24 @@
       badge.textContent = `⏱ ${m}:${s}`;
       badge.className = 'badge ' + (totalSec <= 60 ? 'badge-warn' : 'badge-role');
     }
+
+    // === PHYSICAL KEYBOARD SUPPORT FOR POS KEYPAD (LAPTOPS) ===
+    document.addEventListener('keydown', e => {
+      if (!state.currentUser || state.activeTab !== 'posTab') return;
+      const tag = (document.activeElement && document.activeElement.tagName || '').toLowerCase();
+      if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+      if (!document.getElementById('receiptModal').classList.contains('hidden')) return;
+      if (!document.getElementById('btModal').classList.contains('hidden')) return;
+
+      if (e.key >= '0' && e.key <= '9') { e.preventDefault(); padPress(e.key); }
+      else if (e.key === '.') { e.preventDefault(); padPress('.'); }
+      else if (e.key === 'Backspace') { e.preventDefault(); padPress('BACK'); }
+      else if (e.key === 'Escape') { e.preventDefault(); padPress('CLEAR'); }
+      else if (e.key === 'Enter') {
+        const btn = document.getElementById('desktopCompleteBtn');
+        if (btn && !btn.disabled) { e.preventDefault(); completeSale(); }
+      }
+    });
 
     // === INITIALIZATION ===
     function init() {
@@ -1441,14 +1567,11 @@
 
       window.addEventListener('online', () => {
         updateNetworkUI();
-        if (state.currentUser) {
-          showToast('Back online! Syncing with Google Drive...');
-          syncWithDrive(true);
-        }
+        if (state.currentUser) { showToast('Back online! Syncing...'); syncWithDrive(true); }
       });
       window.addEventListener('offline', () => {
         updateNetworkUI();
-        showToast('Offline mode active. Sales & shifts will save locally.');
+        showToast('Offline mode active.');
       });
     }
 
@@ -1464,18 +1587,22 @@
 
     function updateNetworkUI() {
       const online = navigator.onLine;
-      ['netStatusBadge', 'loginNetBadge'].forEach(id => {
-        const el = document.getElementById(id);
-        if (!el) return;
-        el.textContent = online ? '● Online' : '● Offline';
-        el.className = 'badge ' + (online ? 'badge-online' : 'badge-offline');
-      });
+      const loginNet = document.getElementById('loginNetBadge');
+      if (loginNet) {
+        loginNet.textContent = online ? '● Online' : '● Offline';
+        loginNet.className = 'badge ' + (online ? 'badge-online' : 'badge-offline');
+      }
+      const hdrNet = document.getElementById('netStatusBadge');
+      if (hdrNet) {
+        hdrNet.textContent = online ? '● On' : '● Off';
+        hdrNet.className = 'badge ' + (online ? 'badge-online' : 'badge-offline');
+      }
 
       const dbBadge = document.getElementById('loginDbBadge');
       if (state.gasUrl) {
         dbBadge.textContent = online
-          ? (state.isHardcodedUrl ? '✓ Station Drive Pre-Linked' : '✓ Google Sheet Login Active')
-          : 'Offline Cache Ready';
+          ? (state.isHardcodedUrl ? '✓ Drive Linked' : '✓ Sheet Active')
+          : 'Offline Ready';
         dbBadge.className = 'badge ' + (online ? 'badge-online' : 'badge-warn');
       } else {
         dbBadge.textContent = 'Drive Not Linked';
@@ -1485,7 +1612,7 @@
       const pendingCount = state.pendingTx.length + state.pendingShifts.length + state.pendingActions.length;
       const pBadge = document.getElementById('pendingBadge');
       if (pendingCount > 0) {
-        pBadge.textContent = pendingCount + ' Pending Sync';
+        pBadge.textContent = pendingCount + ' Pending';
         pBadge.classList.remove('hidden');
       } else {
         pBadge.classList.add('hidden');
@@ -1519,13 +1646,11 @@
 
       const cloudTx = data.transactions || [];
       const cloudTxIds = new Set(cloudTx.map(t => t.id));
-      const stillPendingTx = state.pendingTx.filter(t => !cloudTxIds.has(t.id));
-      state.transactions = [...stillPendingTx, ...cloudTx];
+      state.transactions = [...state.pendingTx.filter(t => !cloudTxIds.has(t.id)), ...cloudTx];
 
       const cloudShifts = data.shifts || [];
       const cloudShiftIds = new Set(cloudShifts.map(s => s.id));
-      const stillPendingShifts = state.pendingShifts.filter(s => !cloudShiftIds.has(s.id));
-      state.shifts = [...stillPendingShifts, ...cloudShifts];
+      state.shifts = [...state.pendingShifts.filter(s => !cloudShiftIds.has(s.id)), ...cloudShifts];
 
       saveJSON(KEYS.USERS, state.users);
       saveJSON(KEYS.PRODUCTS, state.products);
@@ -1536,7 +1661,7 @@
       applyStationBranding();
     }
 
-    // === LIVE GOOGLE SHEET LOGIN + OFFLINE FALLBACK ===
+    // === LOGIN ===
     document.getElementById('loginForm').addEventListener('submit', async function (e) {
       e.preventDefault();
       showLoginMessage('', false);
@@ -1547,15 +1672,9 @@
 
       if (navigator.onLine && state.gasUrl) {
         btn.disabled = true;
-        btn.textContent = 'Verifying with Google Sheet...';
-
+        btn.textContent = 'Verifying...';
         try {
-          const json = await gasPost(state.gasUrl, {
-            action: 'login',
-            username: uname,
-            password: pass
-          });
-
+          const json = await gasPost(state.gasUrl, { action: 'login', username: uname, password: pass });
           if (json.status === 'ok' && json.user) {
             state.currentUser = json.user;
             applyCloudData(json.data, json.spreadsheetName);
@@ -1563,38 +1682,29 @@
             showToast('Login verified by Google Sheet.');
             return;
           }
-
           if (json.status === 'denied') {
             showLoginMessage(json.message || 'Invalid login credentials.', true);
             return;
           }
-
           throw new Error(json.message || 'Unexpected response');
         } catch (err) {
-          console.warn('Google Sheet unreachable, trying offline cache:', err);
-          showLoginMessage('Google Sheet unreachable. Checking offline cache...', false);
+          console.warn('Sheet unreachable, checking offline cache:', err);
+          showLoginMessage('Sheet unreachable. Checking offline cache...', false);
         } finally {
           btn.disabled = false;
           btn.textContent = 'Sign In';
         }
       }
 
-      // Offline Fallback
-      const user = state.users.find(
-        u => u.username.toLowerCase() === uname.toLowerCase() && u.password === pass
-      );
-
-      if (!user) {
-        showLoginMessage('Invalid username or password.', true);
-        return;
-      }
+      const user = state.users.find(u => u.username.toLowerCase() === uname.toLowerCase() && u.password === pass);
+      if (!user) { showLoginMessage('Invalid username or password.', true); return; }
       if (user.status && user.status.toLowerCase() !== 'active') {
         showLoginMessage('Account is inactive. Contact Admin.', true);
         return;
       }
 
       completeLogin(user, 'Offline Cache');
-      showToast('Logged in using local offline cache.');
+      showToast('Logged in using offline cache.');
     });
 
     function completeLogin(user, source) {
@@ -1603,7 +1713,6 @@
       document.getElementById('loginForm').reset();
       showLoginMessage('', false);
       enterApp();
-
       if (navigator.onLine && state.gasUrl && (state.pendingTx.length || state.pendingShifts.length || state.pendingActions.length)) {
         syncWithDrive(true);
       }
@@ -1614,19 +1723,17 @@
       document.getElementById('appView').classList.remove('hidden');
 
       document.getElementById('userBadge').textContent = `${state.currentUser.fullName} (${state.currentUser.role})`;
-
       const srcBadge = document.getElementById('authSourceBadge');
-      srcBadge.textContent = state.authSource === 'Google Sheet' ? '✓ Sheet Verified' : 'Offline Verified';
+      srcBadge.textContent = state.authSource === 'Google Sheet' ? '✓ Sheet Verified' : 'Offline';
       srcBadge.className = 'badge ' + (state.authSource === 'Google Sheet' ? 'badge-online' : 'badge-warn');
 
       const isAdmin = state.currentUser.role === 'Admin';
-      document.querySelectorAll('.admin-only').forEach(el => {
-        el.classList.toggle('hidden', !isAdmin);
-      });
+      document.querySelectorAll('.admin-only').forEach(el => el.classList.toggle('hidden', !isAdmin));
 
-      if (!state.selectedFuelId && state.products.length) {
-        state.selectedFuelId = state.products[0].id;
-      }
+      if (!state.selectedFuelId && state.products.length) state.selectedFuelId = state.products[0].id;
+      state.saleStr = '';
+      state.cashStr = '';
+      state.activePadTarget = 'sale';
 
       switchTab('posTab');
       renderAll();
@@ -1636,14 +1743,15 @@
     function logout(reasonMsg) {
       stopIdleMonitor();
       state.currentUser = null;
+      state.saleStr = '';
+      state.cashStr = '';
+      state.activePadTarget = 'sale';
       localStorage.removeItem(KEYS.LEGACY_SESSION);
       sessionStorage.removeItem(KEYS.LEGACY_SESSION);
 
       closeReceiptModal();
       closeBtModal();
       closeQuickUrlModal();
-      document.getElementById('saleInput').value = '';
-      document.getElementById('cashTendered').value = '';
       document.getElementById('plateNo').value = '';
       document.getElementById('shActualCash').value = '';
       document.getElementById('loginForm').reset();
@@ -1656,13 +1764,19 @@
 
     // === NAVIGATION ===
     function switchTab(tabId) {
+      state.activeTab = tabId;
       document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
       document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tabId));
       document.getElementById(tabId).classList.remove('hidden');
+
+      // Show mobile sticky checkout bar ONLY on POS Terminal tab
+      document.getElementById('mobilePayBar').classList.toggle('hidden', tabId !== 'posTab');
+
       if (tabId === 'historyTab') renderHistory();
       if (tabId === 'shiftTab') renderShiftTab();
       if (tabId === 'pricesTab') renderPricesAdmin();
       if (tabId === 'usersTab') renderUsersAdmin();
+      window.scrollTo({ top: 0, behavior: 'instant' });
     }
 
     function renderAll() {
@@ -1678,16 +1792,14 @@
       updateBtUI();
     }
 
-    // === POS TERMINAL ===
+    // === ANDROID TOUCH POS TERMINAL ===
     function renderFuelCards() {
       const container = document.getElementById('fuelGrid');
       if (!state.products.length) {
         container.innerHTML = '<p style="color:var(--muted)">No fuel products available.</p>';
         return;
       }
-      if (!state.products.some(p => p.id === state.selectedFuelId)) {
-        state.selectedFuelId = state.products[0].id;
-      }
+      if (!state.products.some(p => p.id === state.selectedFuelId)) state.selectedFuelId = state.products[0].id;
       container.innerHTML = state.products.map(p => `
         <button type="button" class="fuel-card ${p.id === state.selectedFuelId ? 'selected' : ''}"
                 style="--fuel-color:${esc(p.color || '#0f766e')}"
@@ -1706,11 +1818,26 @@
 
     function setSaleMode(mode) {
       state.saleMode = mode;
+      state.saleStr = '';
+      state.activePadTarget = 'sale';
       document.getElementById('modeAmountBtn').classList.toggle('active', mode === 'amount');
       document.getElementById('modeLitersBtn').classList.toggle('active', mode === 'liters');
-      document.getElementById('saleInputLabel').textContent = mode === 'amount' ? 'Enter Peso Amount (₱)' : 'Enter Liters (L)';
-      document.getElementById('saleInput').value = '';
       renderQuickPresets();
+      recalcSale();
+    }
+
+    function setPaymentMethod(method) {
+      state.paymentMethod = method;
+      document.querySelectorAll('#payPills .pay-pill').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.pay === method);
+      });
+      if (method !== 'Cash') state.activePadTarget = 'sale';
+      recalcSale();
+    }
+
+    function setPadTarget(target) {
+      if (target === 'cash' && state.paymentMethod !== 'Cash') return;
+      state.activePadTarget = target;
       recalcSale();
     }
 
@@ -1721,18 +1848,69 @@
       const suffix = state.saleMode === 'amount' ? '' : ' L';
       const prefix = state.saleMode === 'amount' ? '₱' : '';
       document.getElementById('quickPresets').innerHTML = presets.map(v =>
-        `<button type="button" class="quick-btn" onclick="applyPreset(${v})">${prefix}${v}${suffix}</button>`
+        `<button type="button" class="quick-btn" onclick="applyPreset(${v})">${prefix}${v.toLocaleString('en-PH')}${suffix}</button>`
       ).join('');
     }
 
     function applyPreset(val) {
-      document.getElementById('saleInput').value = val;
+      state.saleStr = String(val);
+      if (state.paymentMethod === 'Cash') state.activePadTarget = 'cash';
       recalcSale();
+    }
+
+    function padPress(key) {
+      if (key === 'EXACT') {
+        if (state.paymentMethod === 'Cash') setExactCash();
+        return;
+      }
+
+      const isCashField = state.activePadTarget === 'cash' && state.paymentMethod === 'Cash';
+      let cur = isCashField ? state.cashStr : state.saleStr;
+
+      if (key === 'CLEAR') {
+        cur = '';
+      } else if (key === 'BACK') {
+        cur = cur.slice(0, -1);
+      } else if (key === '.') {
+        if (!cur.includes('.')) cur = cur === '' ? '0.' : cur + '.';
+      } else if (key === '00') {
+        if (cur !== '' && cur !== '0' && cur.length <= 7) {
+          const decIdx = cur.indexOf('.');
+          if (decIdx === -1) cur += '00';
+        }
+      } else {
+        if (cur.length >= 9) return;
+        const maxDec = (!isCashField && state.saleMode === 'liters') ? 3 : 2;
+        const decIdx = cur.indexOf('.');
+        if (decIdx > -1 && cur.length - decIdx > maxDec) return;
+        cur = (cur === '0') ? key : cur + key;
+      }
+
+      if (isCashField) state.cashStr = cur;
+      else state.saleStr = cur;
+      recalcSale();
+    }
+
+    function addCashBill(amt) {
+      if (state.paymentMethod !== 'Cash') return;
+      state.activePadTarget = 'cash';
+      const next = Math.round(((parseFloat(state.cashStr) || 0) + amt) * 100) / 100;
+      state.cashStr = String(next);
+      recalcSale();
+    }
+
+    function setExactCash() {
+      const { total } = getCurrentSaleCalc();
+      if (total > 0 && state.paymentMethod === 'Cash') {
+        state.activePadTarget = 'cash';
+        state.cashStr = total.toFixed(2);
+        recalcSale();
+      }
     }
 
     function getCurrentSaleCalc() {
       const fuel = state.products.find(p => p.id === state.selectedFuelId);
-      const raw = parseFloat(document.getElementById('saleInput').value) || 0;
+      const raw = parseFloat(state.saleStr) || 0;
       if (!fuel || raw <= 0) return { fuel, liters: 0, total: 0 };
 
       let liters = 0, total = 0;
@@ -1746,49 +1924,65 @@
       return { fuel, liters, total };
     }
 
-    function setExactCash() {
-      const { total } = getCurrentSaleCalc();
-      if (total > 0) {
-        document.getElementById('cashTendered').value = total.toFixed(2);
-        recalcSale();
-      }
-    }
-
     function recalcSale() {
       const { fuel, liters, total } = getCurrentSaleCalc();
-      const payment = document.getElementById('paymentMethod').value;
-      const isCash = payment === 'Cash';
+      const isCash = state.paymentMethod === 'Cash';
 
-      document.getElementById('cashTenderGroup').classList.toggle('hidden', !isCash);
-      document.getElementById('changeBox').classList.toggle('hidden', !isCash);
+      document.getElementById('posDisplayGrid').classList.toggle('single', !isCash);
+      document.getElementById('cashFieldBox').classList.toggle('hidden', !isCash);
+      document.getElementById('changeStrip').classList.toggle('hidden', !isCash);
+      document.getElementById('billRow').classList.toggle('hidden', !isCash);
 
-      document.getElementById('sumFuel').textContent = fuel ? fuel.name : '—';
-      document.getElementById('sumPrice').textContent = fuel ? fmtPeso(fuel.price) : '₱0.00';
-      document.getElementById('sumLiters').textContent = liters.toFixed(3) + ' L';
-      document.getElementById('sumTotal').textContent = fmtPeso(total);
+      document.getElementById('saleFieldBox').classList.toggle('active', state.activePadTarget === 'sale' || !isCash);
+      document.getElementById('cashFieldBox').classList.toggle('active', isCash && state.activePadTarget === 'cash');
 
-      const tendered = parseFloat(document.getElementById('cashTendered').value) || 0;
-      const change = Math.round((tendered - total) * 100) / 100;
-
-      const changeBox = document.getElementById('changeBox');
-      const sumChange = document.getElementById('sumChange');
-      if (isCash) {
-        sumChange.textContent = change < 0 ? 'Insufficient (' + fmtPeso(change) + ')' : fmtPeso(change);
-        changeBox.classList.toggle('negative', total > 0 && change < 0);
+      document.getElementById('saleBoxTitle').textContent = state.saleMode === 'amount' ? 'Peso Amount' : 'Liters Volume';
+      const dispSale = document.getElementById('dispSaleVal');
+      if (state.saleMode === 'amount') {
+        dispSale.textContent = state.saleStr ? ('₱' + state.saleStr) : '₱0.00';
+        document.getElementById('dispSaleSub').textContent = `${liters.toFixed(3)} L • ${fuel ? fuel.name : '—'}`;
+      } else {
+        dispSale.textContent = (state.saleStr || '0') + ' L';
+        document.getElementById('dispSaleSub').textContent = `${fmtPeso(total)} • ${fuel ? fuel.name : '—'}`;
       }
 
-      const canSubmit = fuel && total > 0 && (!isCash || tendered >= total);
-      document.getElementById('completeSaleBtn').disabled = !canSubmit;
+      const tendered = parseFloat(state.cashStr) || 0;
+      const change = Math.round((tendered - total) * 100) / 100;
+
+      document.getElementById('dispCashVal').textContent = state.cashStr ? ('₱' + state.cashStr) : '₱0.00';
+      document.getElementById('dispCashSub').textContent = total > 0
+        ? (tendered >= total ? 'Cash sufficient' : `Need ${fmtPeso(total - tendered)} more`)
+        : 'Tap bills or keypad';
+
+      const changeStrip = document.getElementById('changeStrip');
+      const sumChange = document.getElementById('sumChange');
+      if (isCash) {
+        sumChange.textContent = change < 0 ? 'Short ' + fmtPeso(Math.abs(change)) : fmtPeso(change);
+        changeStrip.classList.toggle('negative', total > 0 && change < 0);
+      }
+
+      const padAct = document.getElementById('padActionBtn');
+      padAct.disabled = !isCash || total <= 0;
+
+      const canSubmit = Boolean(fuel && total > 0 && (!isCash || tendered >= total));
+      document.getElementById('desktopCompleteBtn').disabled = !canSubmit;
+      document.getElementById('mobileCompleteBtn').disabled = !canSubmit;
+
+      // Update Sticky Mobile Pay Bar
+      document.getElementById('mpTotal').textContent = fmtPeso(total);
+      document.getElementById('mpSub').textContent = isCash
+        ? `${liters.toFixed(2)} L • ${change < 0 && total > 0 ? 'Short ' + fmtPeso(Math.abs(change)) : 'Chg ' + fmtPeso(Math.max(0, change))}`
+        : `${liters.toFixed(2)} L • ${state.paymentMethod}`;
     }
 
     function completeSale() {
       const { fuel, liters, total } = getCurrentSaleCalc();
-      const payment = document.getElementById('paymentMethod').value;
+      const payment = state.paymentMethod;
       const plateNo = document.getElementById('plateNo').value.trim().toUpperCase();
-      const tendered = payment === 'Cash' ? (parseFloat(document.getElementById('cashTendered').value) || 0) : total;
+      const tendered = payment === 'Cash' ? (parseFloat(state.cashStr) || 0) : total;
       const change = payment === 'Cash' ? Math.round((tendered - total) * 100) / 100 : 0;
 
-      if (!fuel || total <= 0) return;
+      if (!fuel || total <= 0 || (payment === 'Cash' && tendered < total)) return;
 
       const tx = {
         id: 'TX-' + Date.now() + '-' + Math.floor(Math.random() * 900 + 100),
@@ -1810,8 +2004,9 @@
       saveJSON(KEYS.TRANSACTIONS, state.transactions);
       saveJSON(KEYS.PENDING_TX, state.pendingTx);
 
-      document.getElementById('saleInput').value = '';
-      document.getElementById('cashTendered').value = '';
+      state.saleStr = '';
+      state.cashStr = '';
+      state.activePadTarget = 'sale';
       document.getElementById('plateNo').value = '';
       recalcSale();
       updateNetworkUI();
@@ -1819,16 +2014,12 @@
 
       openReceiptModal(tx);
 
-      // Auto-print over 58mm Bluetooth thermal printer if connected and enabled
       if (state.btAutoPrint && isBtConnected()) {
         btSendPayload(buildSaleEscPos(tx));
       }
 
-      if (navigator.onLine && state.gasUrl) {
-        syncWithDrive(true);
-      } else {
-        showToast('Sale saved offline. Will sync when online.');
-      }
+      if (navigator.onLine && state.gasUrl) syncWithDrive(true);
+      else showToast('Sale saved offline.');
     }
 
     // === RECEIPT MODAL ===
@@ -1939,14 +2130,13 @@
 
       const tbody = document.getElementById('historyBody');
       if (!filtered.length) {
-        tbody.innerHTML = '<tr><td colspan="10" style="text-align:center; color:var(--muted); padding:20px;">No transactions found.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="9" style="text-align:center; color:var(--muted); padding:20px;">No transactions found.</td></tr>';
         return;
       }
 
       tbody.innerHTML = filtered.map(tx => `
         <tr>
-          <td>${new Date(tx.timestamp).toLocaleString('en-PH')}</td>
-          <td><code>${esc(tx.id)}</code></td>
+          <td>${new Date(tx.timestamp).toLocaleTimeString('en-PH', { hour: '2-digit', minute: '2-digit' })}<br/><span style="font-size:0.72rem; color:var(--muted);">${toLocalISODate(tx.timestamp)}</span></td>
           <td>${esc(tx.cashier)}</td>
           <td>${esc(tx.fuelName)}</td>
           <td>${Number(tx.liters).toFixed(3)} L</td>
@@ -1980,7 +2170,6 @@
     // === SHIFT CLOSING & PUMP METER READINGS ===
     function renderShiftTab() {
       if (!state.currentUser) return;
-
       const sel = document.getElementById('shiftCashierSelect');
       const prevVal = sel.value;
       if (state.currentUser.role === 'Admin') {
@@ -2007,8 +2196,8 @@
         return `
           <tr>
             <td><strong>${esc(p.name)}</strong></td>
-            <td><input type="number" id="mOpen_${esc(p.id)}" step="0.001" min="0" placeholder="0.000" value="${esc(saved.open)}" oninput="recalcShift()" style="min-width:110px;" /></td>
-            <td><input type="number" id="mClose_${esc(p.id)}" step="0.001" min="0" placeholder="0.000" value="${esc(saved.close)}" oninput="recalcShift()" style="min-width:110px;" /></td>
+            <td><input type="number" inputmode="decimal" id="mOpen_${esc(p.id)}" step="0.001" min="0" placeholder="0.000" value="${esc(saved.open)}" oninput="recalcShift()" style="min-width:100px;" /></td>
+            <td><input type="number" inputmode="decimal" id="mClose_${esc(p.id)}" step="0.001" min="0" placeholder="0.000" value="${esc(saved.close)}" oninput="recalcShift()" style="min-width:100px;" /></td>
             <td><strong id="mDiff_${esc(p.id)}">0.000 L</strong></td>
           </tr>
         `;
@@ -2042,9 +2231,7 @@
         meterLiters += diff;
         const diffEl = document.getElementById('mDiff_' + p.id);
         if (diffEl) diffEl.textContent = diff.toFixed(3) + ' L';
-        if (o > 0 || c > 0) {
-          meterParts.push(`${p.name}: ${o.toFixed(2)}->${c.toFixed(2)} (${diff.toFixed(3)}L)`);
-        }
+        if (o > 0 || c > 0) meterParts.push(`${p.name}: ${o.toFixed(2)}->${c.toFixed(2)} (${diff.toFixed(3)}L)`);
       });
 
       const posTotal = Math.round((posCash + posNonCash) * 100) / 100;
@@ -2087,10 +2274,7 @@
 
     function submitShiftReport() {
       const actualRaw = document.getElementById('shActualCash').value;
-      if (actualRaw === '') {
-        showToast('Please enter Actual Cash Counted before closing shift.');
-        return;
-      }
+      if (actualRaw === '') { showToast('Enter Actual Cash Counted first.'); return; }
 
       const c = getShiftCalculation();
       const shiftObj = {
@@ -2130,11 +2314,8 @@
       updateNetworkUI();
       openShiftPrintModal(shiftObj);
 
-      if (navigator.onLine && state.gasUrl) {
-        syncWithDrive(true);
-      } else {
-        showToast('Shift report saved offline. Will sync when online.');
-      }
+      if (navigator.onLine && state.gasUrl) syncWithDrive(true);
+      else showToast('Shift report saved offline.');
     }
 
     function renderShiftsHistory() {
@@ -2173,7 +2354,7 @@
             <strong>${esc(p.name)}</strong>
           </div>
           <div style="display:flex; align-items:center; gap:8px;">
-            <input type="number" id="price_${esc(p.id)}" step="0.01" min="0.01" value="${Number(p.price).toFixed(2)}" style="width:110px;" />
+            <input type="number" inputmode="decimal" id="price_${esc(p.id)}" step="0.01" min="0.01" value="${Number(p.price).toFixed(2)}" style="width:110px;" />
             <button class="btn btn-primary btn-sm" onclick="updateFuelPrice('${esc(p.id)}')">Update</button>
           </div>
         </div>
@@ -2181,17 +2362,11 @@
     }
 
     function updateFuelPrice(id) {
-      const input = document.getElementById('price_' + id);
-      const newPrice = parseFloat(input.value);
-      if (isNaN(newPrice) || newPrice <= 0) {
-        showToast('Enter a valid price.');
-        return;
-      }
-
+      const newPrice = parseFloat(document.getElementById('price_' + id).value);
+      if (isNaN(newPrice) || newPrice <= 0) { showToast('Enter a valid price.'); return; }
       const prod = state.products.find(p => p.id === id);
       if (!prod) return;
       prod.price = Math.round(newPrice * 100) / 100;
-
       saveJSON(KEYS.PRODUCTS, state.products);
       queueAdminAction('UPDATE_PRICE', { id: prod.id, price: prod.price });
       renderFuelCards();
@@ -2206,14 +2381,7 @@
       const color = document.getElementById('newProdColor').value;
       if (!name || isNaN(price) || price <= 0) return;
 
-      const prod = {
-        id: 'FUEL-' + Date.now(),
-        name: name,
-        price: Math.round(price * 100) / 100,
-        unit: 'L',
-        color: color
-      };
-
+      const prod = { id: 'FUEL-' + Date.now(), name, price: Math.round(price * 100) / 100, unit: 'L', color };
       state.products.push(prod);
       saveJSON(KEYS.PRODUCTS, state.products);
       queueAdminAction('ADD_PRODUCT', prod);
@@ -2235,7 +2403,7 @@
           <td><span class="status-pill ${u.status === 'Active' ? 'pill-synced' : 'pill-inactive'}">${esc(u.status || 'Active')}</span></td>
           <td style="font-size:0.8rem; color:var(--muted);">${u.lastLogin ? new Date(u.lastLogin).toLocaleString('en-PH') : '—'}</td>
           <td style="display:flex; gap:6px;">
-            <button class="btn btn-outline btn-sm" onclick="editUser('${esc(u.username)}')">Edit / Password</button>
+            <button class="btn btn-outline btn-sm" onclick="editUser('${esc(u.username)}')">Edit</button>
             ${state.currentUser && u.username !== state.currentUser.username
               ? `<button class="btn btn-danger btn-sm" onclick="deleteUser('${esc(u.username)}')">Delete</button>`
               : ''}
@@ -2274,24 +2442,17 @@
       const password = document.getElementById('uPassword').value;
       const role = document.getElementById('uRole').value;
       const status = document.getElementById('uStatus').value;
-
       if (!username || !fullName || !password) return;
 
       const idx = state.users.findIndex(u => u.username.toLowerCase() === username.toLowerCase());
       const existingLogin = idx > -1 ? (state.users[idx].lastLogin || '') : '';
       const userObj = { username, password, role, fullName, status, lastLogin: existingLogin };
 
-      if (editKey && idx > -1) {
-        state.users[idx] = userObj;
-      } else if (idx > -1) {
-        showToast('Username already exists. Click Edit to modify it.');
-        return;
-      } else {
-        state.users.push(userObj);
-      }
+      if (editKey && idx > -1) state.users[idx] = userObj;
+      else if (idx > -1) { showToast('Username already exists. Click Edit.'); return; }
+      else state.users.push(userObj);
 
       const isSelfEdit = state.currentUser && state.currentUser.username.toLowerCase() === username.toLowerCase();
-
       saveJSON(KEYS.USERS, state.users);
       queueAdminAction('SAVE_USER', userObj, isSelfEdit ? userObj : null);
       resetUserForm();
@@ -2323,27 +2484,21 @@
       applyStationBranding();
       resetIdleTimer();
       queueAdminAction('SAVE_SETTINGS', updated);
-      showToast(idleMins > 0 ? `Saved. Idle auto-logout set to ${idleMins} min.` : 'Saved. Idle auto-logout disabled.');
+      showToast(idleMins > 0 ? `Saved. Idle lock: ${idleMins} min.` : 'Saved. Idle lock off.');
     });
 
     function queueAdminAction(type, data, selfUpdatedUser = null) {
       state.pendingActions.push({ id: 'ACT-' + Date.now(), type, data });
       saveJSON(KEYS.PENDING_ACTIONS, state.pendingActions);
       updateNetworkUI();
-      if (navigator.onLine && state.gasUrl) {
-        syncWithDrive(true, selfUpdatedUser);
-      } else if (selfUpdatedUser) {
-        state.currentUser = selfUpdatedUser;
-      }
+      if (navigator.onLine && state.gasUrl) syncWithDrive(true, selfUpdatedUser);
+      else if (selfUpdatedUser) state.currentUser = selfUpdatedUser;
     }
 
-    // === GOOGLE DRIVE SYNC ENGINE (AUTHENTICATED) ===
+    // === GOOGLE DRIVE SYNC ENGINE ===
     function saveDriveUrl() {
       const url = document.getElementById('gasUrlInput').value.trim();
-      if (!url || !url.endsWith('/exec')) {
-        showToast('URL must end with /exec (Web App deployment URL).');
-        return;
-      }
+      if (!url || !url.endsWith('/exec')) { showToast('URL must end with /exec.'); return; }
       state.gasUrl = url;
       localStorage.setItem(KEYS.GAS_URL, url);
       syncWithDrive(false);
@@ -2355,13 +2510,10 @@
       try {
         const res = await fetch(url, { method: 'GET', redirect: 'follow' });
         const json = await res.json();
-        if (json.status === 'online' || json.status === 'ok') {
-          showToast('API Online & Secured (Public browser access blocked).');
-        } else {
-          showToast('Script error: ' + (json.message || 'Unknown error'));
-        }
+        if (json.status === 'online' || json.status === 'ok') showToast('API Online & Secured.');
+        else showToast('Script error: ' + (json.message || 'Unknown'));
       } catch {
-        showToast('Connection failed. Verify Access = Anyone and URL ends in /exec.');
+        showToast('Connection failed. Verify Access = Anyone and /exec.');
       }
     }
 
@@ -2370,44 +2522,33 @@
       state.gasUrl = state.isHardcodedUrl ? HARDCODED_GAS_URL.trim() : '';
       document.getElementById('gasUrlInput').value = state.gasUrl;
       updateNetworkUI();
-      showToast(state.isHardcodedUrl ? 'Reverted to hardcoded URL.' : 'Disconnected. Running offline only.');
+      showToast(state.isHardcodedUrl ? 'Reverted to hardcoded URL.' : 'Disconnected.');
     }
 
     function openQuickUrlModal() {
       document.getElementById('quickGasUrl').value = state.gasUrl;
       document.getElementById('quickUrlModal').classList.remove('hidden');
     }
-    function closeQuickUrlModal() {
-      document.getElementById('quickUrlModal').classList.add('hidden');
-    }
+    function closeQuickUrlModal() { document.getElementById('quickUrlModal').classList.add('hidden'); }
     function saveQuickUrl() {
       const url = document.getElementById('quickGasUrl').value.trim();
-      if (!url || !url.endsWith('/exec')) {
-        showToast('Web App URL must end in /exec.');
-        return;
-      }
+      if (!url || !url.endsWith('/exec')) { showToast('Web App URL must end in /exec.'); return; }
       state.gasUrl = url;
       localStorage.setItem(KEYS.GAS_URL, url);
       document.getElementById('gasUrlInput').value = url;
       closeQuickUrlModal();
       updateNetworkUI();
-      showToast('Drive URL saved. Sign in to connect.');
+      showToast('Drive URL saved.');
     }
 
     async function syncWithDrive(silent = false, selfUpdatedUser = null) {
       if (state.isSyncing || !state.currentUser) return;
-      if (!state.gasUrl) {
-        if (!silent) showToast('No Google Drive URL configured.');
-        return;
-      }
-      if (!navigator.onLine) {
-        if (!silent) showToast('Currently offline. Data stays queued locally.');
-        return;
-      }
+      if (!state.gasUrl) { if (!silent) showToast('No Google Drive URL configured.'); return; }
+      if (!navigator.onLine) { if (!silent) showToast('Offline. Data stays queued.'); return; }
 
       state.isSyncing = true;
       const syncBtn = document.getElementById('syncBtn');
-      if (syncBtn) { syncBtn.disabled = true; syncBtn.textContent = '↻ Syncing...'; }
+      if (syncBtn) { syncBtn.disabled = true; syncBtn.textContent = '...'; }
 
       try {
         const txToPush = [...state.pendingTx];
@@ -2416,24 +2557,19 @@
 
         const json = await gasPost(state.gasUrl, {
           action: 'sync',
-          auth: {
-            username: state.currentUser.username,
-            password: state.currentUser.password
-          },
+          auth: { username: state.currentUser.username, password: state.currentUser.password },
           pendingTransactions: txToPush,
           pendingShifts: shiftsToPush,
           pendingActions: actionsToPush
         });
 
         if (json.status === 'unauthorized') {
-          logout('Session invalidated: ' + (json.message || 'Please sign in again.'));
+          logout('Session invalidated: ' + (json.message || 'Sign in again.'));
           return;
         }
         if (json.status !== 'ok') throw new Error(json.message || 'Sync error');
 
-        if (selfUpdatedUser) {
-          state.currentUser = selfUpdatedUser;
-        }
+        if (selfUpdatedUser) state.currentUser = selfUpdatedUser;
 
         const pushedTxIds = new Set(txToPush.map(t => t.id));
         state.pendingTx = state.pendingTx.filter(t => !pushedTxIds.has(t.id));
@@ -2450,19 +2586,15 @@
 
         applyCloudData(json.data, json.spreadsheetName);
 
-        if (state.currentUser) {
-          renderAll();
-          resetIdleTimer();
-        }
+        if (state.currentUser) { renderAll(); resetIdleTimer(); }
         updateNetworkUI();
-
-        if (!silent) showToast('Synced securely with Google Drive.');
+        if (!silent) showToast('Synced with Google Drive.');
       } catch (err) {
         console.error(err);
         if (!silent) showToast('Sync failed: ' + err.message);
       } finally {
         state.isSyncing = false;
-        if (syncBtn) { syncBtn.disabled = false; syncBtn.textContent = '↻ Sync Drive'; }
+        if (syncBtn) { syncBtn.disabled = false; syncBtn.textContent = '↻ Sync'; }
       }
     }
 
@@ -2478,12 +2610,12 @@
               if (!worker) return;
               worker.addEventListener('statechange', () => {
                 if (worker.state === 'installed' && navigator.serviceWorker.controller) {
-                  showToast('New POS update cached. Reopen or refresh to apply.');
+                  showToast('POS update ready. Reopen app to apply.');
                 }
               });
             });
           })
-          .catch(err => console.warn('Service worker registration failed:', err));
+          .catch(err => console.warn('SW registration failed:', err));
       });
     }
 
@@ -2498,9 +2630,7 @@
       if (!deferredInstallPrompt) return;
       deferredInstallPrompt.prompt();
       const { outcome } = await deferredInstallPrompt.userChoice;
-      if (outcome === 'accepted') {
-        showToast('Eco Oil POS installed!');
-      }
+      if (outcome === 'accepted') showToast('Eco Oil POS installed!');
       deferredInstallPrompt = null;
       const btn = document.getElementById('installPwaBtn');
       if (btn) btn.classList.add('hidden');
